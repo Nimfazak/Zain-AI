@@ -1,1477 +1,570 @@
+
 <!DOCTYPE html>
-<html lang="en" data-theme="gemini-dark">
+<html lang="en" data-theme="midnight">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#131314" />
-  <link rel="manifest" href="manifest.json" />
-  <title>Zain AI</title>
-  <style>
-    :root,
-    [data-theme="gemini-dark"] {
-      --bg-main: #131314;
-      --bg-drawer: #18191c;
-      --bg-card: #1e1f24;
-      --bg-pill: #282a2f;
-      --border: #303136;
-      --text-main: #e3e3e3;
-      --text-sub: #9aa0a6;
-      --accent: #a8c7fa;
-      --accent-ink: #062e6f;
-      --warn-bg: #251d13;
-      --warn-border: #5c4522;
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#09090b">
+<title>Zain AI</title>
 
-    [data-theme="amoled"] {
-      --bg-main: #050505;
-      --bg-drawer: #0c0c0e;
-      --bg-card: #141417;
-      --bg-pill: #1d1e22;
-      --border: #26262b;
-      --text-main: #f3f4f6;
-      --text-sub: #8e8e93;
-      --accent: #ffffff;
-      --accent-ink: #050505;
-      --warn-bg: #1d160d;
-      --warn-border: #4a3719;
-    }
+<style>
+:root {
+  --bg:#09090b; --panel:#111114; --card:#19191e;
+  --input:#202027; --text:#f4f4f5; --muted:#96969f;
+  --accent:#b9c7ff; --line:#292930;
+}
+[data-theme="white"]{--bg:#f7f7fa;--panel:#fff;--card:#eeeef3;--input:#e6e6ed;--text:#17171b;--muted:#696975;--accent:#3458c9;--line:#dedee5}
+[data-theme="ocean"]{--bg:#071525;--panel:#0c2035;--card:#142d46;--input:#1b3955;--text:#eef7ff;--muted:#a4bdcf;--accent:#69c8ff;--line:#24435d}
+[data-theme="sky"]{--bg:#eaf5ff;--panel:#f7fbff;--card:#dceeff;--input:#d3e8fa;--text:#132b42;--muted:#61788e;--accent:#176bb6;--line:#c8ddec}
+[data-theme="forest"]{--bg:#101a14;--panel:#17241b;--card:#203127;--input:#293c30;--text:#eff8f0;--muted:#a2b6a6;--accent:#8dd9a0;--line:#344b3a}
+[data-theme="emerald"]{--bg:#061b18;--panel:#0b2923;--card:#12372e;--input:#194438;--text:#edfff7;--muted:#9bbeb0;--accent:#4fe0ad;--line:#285247}
+[data-theme="lavender"]{--bg:#171222;--panel:#211a30;--card:#30243f;--input:#3a2d4b;--text:#faf3ff;--muted:#c1adc9;--accent:#d7aaff;--line:#473650}
+[data-theme="rose"]{--bg:#211319;--panel:#2b1921;--card:#3b242e;--input:#482c38;--text:#fff2f5;--muted:#c8aab4;--accent:#ff9db8;--line:#543541}
+[data-theme="sunset"]{--bg:#21150e;--panel:#2d1c12;--card:#402718;--input:#4e301e;--text:#fff6ed;--muted:#c9ad98;--accent:#ffad64;--line:#60402c}
+[data-theme="graphite"]{--bg:#17181b;--panel:#202226;--card:#2b2e33;--input:#34373d;--text:#f3f4f6;--muted:#a3a7af;--accent:#d1d5db;--line:#3a3d43}
 
-    [data-theme="kano-dusk"] {
-      --bg-main: #0d0d0d;
-      --bg-drawer: #11141c;
-      --bg-card: #171a24;
-      --bg-pill: #202432;
-      --border: #3a291b;
-      --text-main: #f5f3f0;
-      --text-sub: #b0a89f;
-      --accent: #ff7a00;
-      --accent-ink: #0d0d0d;
-      --warn-bg: #24170c;
-      --warn-border: #ff7a00;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: "Google Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    body {
-      background: var(--bg-main);
-      color: var(--text-main);
-      min-height: 100dvh;
-      display: flex;
-      flex-direction: column;
-      overflow-x: hidden;
-    }
-
-    #profile-gate {
-      position: fixed;
-      inset: 0;
-      background: var(--bg-main);
-      z-index: 200;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-      text-align: center;
-      gap: 18px;
-    }
-
-    .gate-profiles {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 20px;
-      justify-content: center;
-      max-width: 520px;
-    }
-
-    .gate-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 16px 20px;
-      color: var(--text-main);
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 8px;
-      min-width: 120px;
-    }
-
-    .gate-avatar {
-      width: 68px;
-      height: 68px;
-      border-radius: 50%;
-      object-fit: cover;
-      border: 1.5px solid var(--accent);
-      background: var(--bg-drawer);
-    }
-
-    #app-shell {
-      display: none;
-      flex-direction: column;
-      height: 100dvh;
-      width: 100%;
-    }
-
-    .top-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 12px 14px;
-      background: var(--bg-main);
-      border-bottom: 1px solid var(--border);
-      gap: 8px;
-    }
-
-    .top-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-    }
-
-    .icon-action {
-      background: transparent;
-      border: 1px solid var(--border);
-      color: var(--text-main);
-      border-radius: 999px;
-      padding: 6px 11px;
-      font-size: 0.8rem;
-      cursor: pointer;
-    }
-
-    .title-stack {
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-    }
-
-    .title-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-weight: 600;
-      font-size: 1rem;
-    }
-
-    .mood-tag {
-      font-size: 0.72rem;
-      color: var(--accent);
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      padding: 1px 8px;
-      border-radius: 999px;
-    }
-
-    .sub-line {
-      font-size: 0.72rem;
-      color: var(--text-sub);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .credit-ribbon {
-      font-size: 0.7rem;
-      color: var(--accent);
-      background: var(--bg-drawer);
-      border-bottom: 1px solid var(--border);
-      padding: 4px 14px;
-      text-align: center;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .body-area {
-      flex: 1;
-      display: flex;
-      position: relative;
-      min-height: 0;
-    }
-
-    #side-drawer {
-      position: fixed;
-      top: 0;
-      bottom: 0;
-      left: 0;
-      width: 290px;
-      max-width: 84vw;
-      background: var(--bg-drawer);
-      border-right: 1px solid var(--border);
-      z-index: 120;
-      display: none;
-      flex-direction: column;
-      padding: 14px;
-      gap: 10px;
-    }
-
-    #side-drawer.open {
-      display: flex;
-    }
-
-    .drawer-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .new-chat-btn {
-      width: 100%;
-      text-align: left;
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      color: var(--text-main);
-      padding: 10px 12px;
-      border-radius: 12px;
-      font-size: 0.88rem;
-      cursor: pointer;
-    }
-
-    .history-scroll {
-      flex: 1;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .history-entry {
-      background: transparent;
-      border: 1px solid transparent;
-      color: var(--text-main);
-      text-align: left;
-      padding: 8px 10px;
-      border-radius: 10px;
-      font-size: 0.83rem;
-      cursor: pointer;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .history-entry.active,
-    .history-entry:hover {
-      background: var(--bg-card);
-      border-color: var(--border);
-    }
-
-    .drawer-footer {
-      border-top: 1px solid var(--border);
-      padding-top: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .user-gear-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .media-strip {
-      display: flex;
-      gap: 8px;
-      padding: 8px 14px;
-      background: var(--bg-drawer);
-      border-bottom: 1px solid var(--border);
-      overflow-x: auto;
-    }
-
-    .media-btn {
-      flex: 0 0 auto;
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      color: var(--text-main);
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      cursor: pointer;
-    }
-
-    .media-btn.blocked {
-      opacity: 0.45;
-    }
-
-    #messages-pane {
-      flex: 1;
-      overflow-y: auto;
-      padding: 18px 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-      max-width: 820px;
-      width: 100%;
-      margin: 0 auto;
-    }
-
-    .hero-box {
-      margin: auto 0;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .hero-img {
-      width: 68px;
-      height: 68px;
-      border-radius: 50%;
-      object-fit: cover;
-      border: 1.5px solid var(--accent);
-    }
-
-    .hero-heading {
-      font-size: 1.55rem;
-      font-weight: 600;
-    }
-
-    .hero-copy {
-      color: var(--text-sub);
-      font-size: 0.92rem;
-      line-height: 1.5;
-    }
-
-    .msg-line {
-      display: flex;
-      gap: 10px;
-      align-items: flex-start;
-    }
-
-    .msg-line.user {
-      justify-content: flex-end;
-    }
-
-    .msg-pic {
-      width: 30px;
-      height: 30px;
-      border-radius: 50%;
-      object-fit: cover;
-      border: 1px solid var(--accent);
-      flex-shrink: 0;
-      margin-top: 2px;
-    }
-
-    .msg-bubble {
-      max-width: 85%;
-      font-size: 0.94rem;
-      line-height: 1.58;
-      word-break: break-word;
-    }
-
-    .msg-line.user .msg-bubble {
-      background: var(--bg-pill);
-      padding: 11px 15px;
-      border-radius: 20px;
-      border-bottom-right-radius: 6px;
-    }
-
-    .disclaimer-banner {
-      background: var(--warn-bg);
-      border: 1px solid var(--warn-border);
-      border-radius: 12px;
-      padding: 10px 12px;
-      margin-bottom: 10px;
-      font-size: 0.81rem;
-      line-height: 1.45;
-    }
-
-    .media-box {
-      margin-top: 10px;
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .media-box img {
-      max-width: 100%;
-      border-radius: 10px;
-      display: block;
-    }
-
-    .bottom-dock {
-      padding: 8px 14px 16px;
-      background: var(--bg-main);
-    }
-
-    .pill-composer {
-      max-width: 820px;
-      margin: 0 auto;
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 26px;
-      padding: 7px 10px 7px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .pill-main {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .round-btn {
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      border: 1px solid var(--border);
-      background: var(--bg-pill);
-      color: var(--text-main);
-      font-size: 0.85rem;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .round-btn.mic-on {
-      background: var(--accent);
-      color: var(--accent-ink);
-    }
-
-    #msg-input {
-      flex: 1;
-      background: transparent;
-      border: none;
-      color: var(--text-main);
-      font-size: 0.95rem;
-      padding: 6px 4px;
-      outline: none;
-      min-width: 0;
-    }
-
-    #go-btn {
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      border: none;
-      background: var(--accent);
-      color: var(--accent-ink);
-      font-weight: 700;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-
-    .modal-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.78);
-      z-index: 250;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-
-    .modal-sheet {
-      background: var(--bg-drawer);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 20px;
-      width: 100%;
-      max-width: 450px;
-      max-height: 88dvh;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .setting-item {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-
-    .setting-item label {
-      font-size: 0.78rem;
-      color: var(--text-sub);
-    }
-
-    .setting-item input,
-    .setting-item select,
-    .setting-item textarea {
-      width: 100%;
-      background: var(--bg-main);
-      border: 1px solid var(--border);
-      color: var(--text-main);
-      padding: 9px 11px;
-      border-radius: 10px;
-      font-size: 0.88rem;
-      outline: none;
-    }
-
-    .row-between {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 0.85rem;
-    }
-  </style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Inter,system-ui,-apple-system,sans-serif}
+body{background:var(--bg);color:var(--text);height:100dvh;overflow:hidden}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer;color:inherit}
+#app{height:100dvh;display:flex;flex-direction:column}
+header{height:64px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:0 17px;border-bottom:1px solid var(--line);background:var(--bg)}
+.head-left{display:flex;align-items:center;gap:12px}
+.brand{display:flex;align-items:center;gap:10px}
+.avatar{width:37px;height:37px;border-radius:50%;object-fit:cover;background:var(--card);border:1px solid var(--line)}
+.brand strong{font-size:17px}
+.brand small{display:block;color:var(--muted);font-size:11px;margin-top:2px}
+.icon-btn{width:39px;height:39px;border:1px solid var(--line);border-radius:13px;background:var(--panel);font-size:19px;display:grid;place-items:center}
+#messages{flex:1;overflow-y:auto;width:100%;max-width:850px;margin:auto;padding:22px 17px 28px;display:flex;flex-direction:column;gap:20px}
+.welcome{margin:auto 0;display:flex;flex-direction:column;gap:12px;padding:15px 0}
+.welcome img{width:65px;height:65px;border-radius:50%;object-fit:cover}
+.welcome h1{font-size:29px;letter-spacing:-1px}
+.welcome p{color:var(--muted);line-height:1.6;font-size:14px}
+.message{display:flex;gap:10px;align-items:flex-start}
+.message.user{justify-content:flex-end}
+.bubble{max-width:88%;font-size:14px;line-height:1.65;overflow-wrap:anywhere}
+.user .bubble{background:var(--card);padding:12px 15px;border-radius:19px 19px 5px 19px}
+.bot .bubble{padding:3px 0}
+.bubble img{max-width:100%;border-radius:12px;margin-top:10px}
+.bot-avatar{width:29px;height:29px;border-radius:50%;object-fit:cover}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--card);padding:12px;border-radius:10px;overflow-x:auto}
+.composer-area{padding:10px 14px 18px;background:var(--bg);border-top:1px solid var(--line)}
+.composer{max-width:850px;margin:auto;display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:25px;padding:8px 10px}
+.composer input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:var(--text);font-size:14px;padding:8px}
+.send{background:var(--accent);color:#111;border:0;width:38px;height:38px;border-radius:50%;font-weight:bold;font-size:20px}
+.round{background:var(--card);border:1px solid var(--line);width:36px;height:36px;border-radius:50%;flex-shrink:0}
+#drawer{position:fixed;inset:0 auto 0 0;width:310px;max-width:86vw;background:var(--panel);z-index:20;transform:translateX(-105%);transition:.25s;display:flex;flex-direction:column;padding:17px;border-right:1px solid var(--line)}
+#drawer.open{transform:translateX(0)}
+#shade{position:fixed;inset:0;background:#0009;z-index:19;display:none}
+#shade.show{display:block}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.drawer-title{font-weight:700;font-size:18px}
+.menu-button{width:100%;text-align:left;padding:12px 13px;border:1px solid var(--line);background:var(--card);border-radius:12px;margin-bottom:8px;font-size:13px}
+.section-label{font-size:11px;color:var(--muted);margin:15px 3px 8px;text-transform:uppercase;letter-spacing:1px}
+.history{flex:1;overflow-y:auto}
+.history-item{display:flex;align-items:center;gap:5px;margin-bottom:5px}
+.history-open{flex:1;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:0;background:transparent;padding:11px;border-radius:10px;font-size:13px}
+.history-open.active,.history-open:hover{background:var(--card)}
+.delete-chat{background:transparent;border:0;color:var(--muted);padding:9px;font-size:16px}
+.drawer-bottom{border-top:1px solid var(--line);padding-top:12px}
+.modal{display:none;position:fixed;inset:0;z-index:30;background:#000a;align-items:center;justify-content:center;padding:13px}
+.modal.show{display:flex}
+.sheet{width:100%;max-width:470px;max-height:88dvh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:19px}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.sheet h2{font-size:19px}
+.close{background:var(--card);border:1px solid var(--line);padding:8px 12px;border-radius:10px}
+.search{width:100%;padding:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;color:var(--text);outline:none;margin-bottom:15px}
+.setting-group{margin-bottom:19px}
+.setting-group h3{font-size:13px;margin-bottom:10px}
+.setting-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);font-size:13px}
+.setting-row small{display:block;color:var(--muted);font-size:11px;margin-top:4px}
+.setting-row input,.setting-row select,.setting-row textarea{max-width:55%;background:var(--card);color:var(--text);border:1px solid var(--line);padding:9px;border-radius:9px;min-width:0}
+.setting-row input[type=checkbox]{min-width:18px;width:18px}
+.setting-row select{width:55%}
+.setting-row textarea{width:55%}
+.primary{background:var(--accent);color:#111;border:0;padding:10px 14px;border-radius:10px;font-weight:600}
+.danger{background:#a92f3d;color:white;border:0;padding:10px 14px;border-radius:10px}
+.hidden{display:none!important}
+.media-option{padding:15px;border:1px solid var(--line);border-radius:12px;background:var(--card);text-align:left;margin-bottom:9px;width:100%;font-size:14px}
+#toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:var(--card);padding:11px 16px;border-radius:12px;z-index:50;display:none;font-size:13px}
+</style>
 </head>
 <body>
 
-  <section id="profile-gate">
-    <h1 style="font-size:1.5rem; letter-spacing:2px;">ZAIN AI</h1>
-    <p style="color:var(--text-sub); font-size:0.9rem;">Choose who is using Zain</p>
-    <div class="gate-profiles" id="gate-profiles-list"></div>
-  </section>
-
-  <main id="app-shell">
-    <header class="top-bar">
-      <div class="top-left">
-        <button class="icon-action" onclick="toggleDrawer()" aria-label="Menu">☰</button>
-        <img class="msg-pic" src="assets/zain-avatar.png" alt="Zain" onerror="this.style.display='none'" />
-        <div class="title-stack">
-          <div class="title-row">
-            <span>Zain</span>
-            <span class="mood-tag" id="header-emotion">Happy</span>
-          </div>
-          <span class="sub-line" id="header-sub">Farouk · Kano, NG (₦)</span>
-        </div>
-      </div>
-
-      <div style="display:flex; gap:6px;">
-        <button class="icon-action" onclick="switchProfileGate()">Profiles</button>
-      </div>
-    </header>
-
-    <div class="credit-ribbon" id="zain-status-ribbon">
-      Created by Umar Faruq Fatiu (Farouk) &amp; Google Gemini · Live: Happy &amp; Coding!
-    </div>
-
-    <div class="media-strip">
-      <button class="media-btn" onclick="quickMedia('image')">Image</button>
-      <button class="media-btn" id="btn-gen-video" onclick="quickMedia('video')">Video</button>
-      <button class="media-btn" id="btn-gen-music" onclick="quickMedia('music')">Music &amp; Song</button>
-    </div>
-
-    <div class="body-area">
-      <aside id="side-drawer">
-        <div class="drawer-top">
-          <strong>Zain Menu</strong>
-          <button class="icon-action" onclick="toggleDrawer()">✕</button>
-        </div>
-        <button class="new-chat-btn" onclick="startNewThread()">+ New chat</button>
-
-        <div style="font-size:0.74rem; color:var(--text-sub); margin-top:4px;" id="history-caption">History</div>
-        <div class="history-scroll" id="history-list"></div>
-
-        <div id="pending-updates-box" style="display:none; flex-direction:column; gap:6px; border-top:1px solid var(--border); padding-top:8px;">
-          <div style="font-size:0.74rem; color:var(--accent);">Updates Needing Admin Approval</div>
-          <div id="pending-updates-list" style="display:flex; flex-direction:column; gap:6px;"></div>
-        </div>
-
-        <div class="drawer-footer">
-          <div class="user-gear-row">
-            <span id="drawer-user-name" style="font-size:0.86rem; font-weight:600;">Farouk</span>
-            <button class="icon-action" id="drawer-settings-btn" onclick="openSettingsSheet()">⚙ Settings</button>
-          </div>
-        </div>
-      </aside>
-
-      <div id="messages-pane"></div>
-    </div>
-
-    <div class="bottom-dock">
-      <form class="pill-composer" onsubmit="onSend(event)">
-        <div id="staged-files-bar" style="display:none; flex-wrap:wrap; gap:6px;"></div>
-        <div class="pill-main">
-          <input type="file" id="universal-file-input" multiple style="display:none;" onchange="onFilesChange(event)" />
-          <button type="button" class="round-btn" title="Send any file" onclick="document.getElementById('universal-file-input').click()">+</button>
-          <input id="msg-input" type="text" placeholder="Ask Zain..." autocomplete="off" />
-          <button type="button" class="round-btn" id="mic-toggle-btn" title="Talk with voice" onclick="toggleMic()">Mic</button>
-          <button type="submit" id="go-btn" title="Send">↑</button>
-        </div>
-      </form>
-    </div>
-  </main>
-
-  <div class="modal-backdrop" id="settings-sheet">
-    <div class="modal-sheet">
-      <div class="row-between">
-        <h3>Settings</h3>
-        <button class="icon-action" onclick="closeSettingsSheet()">Done</button>
-      </div>
-
-      <div class="setting-item">
-        <label for="set-theme">Theme</label>
-        <select id="set-theme" onchange="liveApplyTheme(this.value)">
-          <option value="gemini-dark">Gemini Dark</option>
-          <option value="amoled">AMOLED Black</option>
-          <option value="kano-dusk">Kano Dusk (#FF7A00)</option>
-        </select>
-      </div>
-
-      <div class="setting-item">
-        <label for="set-emotion">Zain Teen Emotion</label>
-        <select id="set-emotion" onchange="liveApplyEmotion(this.value)">
-          <option value="Happy">Happy</option>
-          <option value="Angry">Angry</option>
-          <option value="Anxiety">Anxiety</option>
-          <option value="Calm">Calm</option>
-          <option value="Curious">Curious</option>
-          <option value="Playful">Playful</option>
-        </select>
-      </div>
-
-      <div class="setting-item">
-        <label for="set-admin-pass">Farouk Admin Password (leave blank for none)</label>
-        <input type="password" id="set-admin-pass" placeholder="Set or change Admin password" onchange="saveAdminPassword(this.value)" />
-      </div>
-
-      <div class="setting-item">
-        <label for="set-api-key">Gemini API Key</label>
-        <input type="password" id="set-api-key" placeholder="AIza..." onchange="saveApiKey(this.value)" />
-      </div>
-
-      <div class="setting-item">
-        <label for="set-proxy">Shared Web Proxy URL (Optional)</label>
-        <input type="url" id="set-proxy" placeholder="https://your-worker.workers.dev" onchange="saveProxyUrl(this.value)" />
-      </div>
-
-      <div class="setting-item">
-        <label for="set-memory">Remembered Memory</label>
-        <textarea id="set-memory" rows="2" placeholder="Kano, Nigeria; Naira (₦); Muslim; teen AI companion..." onchange="saveMemoryText(this.value)"></textarea>
-      </div>
-
-      <div class="row-between">
-        <span>Allow external image generation</span>
-        <input type="checkbox" id="set-img-gen" onchange="saveImgGenFlag(this.checked)" />
-      </div>
-
-      <div class="row-between">
-        <span>Voice replies (Text-to-Speech)</span>
-        <input type="checkbox" id="set-tts" onchange="saveTtsFlag(this.checked)" />
-      </div>
-
-      <div style="border-top:1px solid var(--border); padding-top:10px; display:flex; flex-direction:column; gap:8px;">
-        <strong style="font-size:0.84rem;">Create Named Full-Access User (Admin Only)</strong>
-        <div style="display:flex; gap:8px;">
-          <input type="text" id="new-user-name" placeholder="Name (e.g. Sadiq or Dad)" />
-          <button class="icon-action" onclick="addNamedUser()">Add User</button>
-        </div>
-        <div id="custom-users-list" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
-      </div>
-
-      <div class="row-between" style="border-top:1px solid var(--border); padding-top:10px;">
-        <button class="icon-action" onclick="queueSampleUpdate()">Simulate Update Request</button>
-        <button class="icon-action" onclick="closeSettingsSheet()">Close</button>
-      </div>
+<div id="app">
+<header>
+  <div class="head-left">
+    <button class="icon-btn" onclick="toggleDrawer()" aria-label="Open menu">☰</button>
+    <div class="brand">
+      <img class="avatar" src="assets/zain-avatar.png" onerror="this.style.display='none'" alt="Zain">
+      <div><strong>Zain AI</strong><small id="profile-label">Your AI companion</small></div>
     </div>
   </div>
+  <button class="icon-btn" onclick="toggleDrawer()" aria-label="More options">⋮</button>
+</header>
 
-  <div class="modal-backdrop" id="pass-modal">
-    <div class="modal-sheet" style="max-width:340px;">
-      <h3>Admin Password</h3>
-      <p style="font-size:0.83rem; color:var(--text-sub);">Enter Farouk's password to open Admin.</p>
-      <input type="password" id="pass-check-input" placeholder="Password" style="background:var(--bg-main); border:1px solid var(--border); color:var(--text-main); padding:9px 11px; border-radius:10px;" />
-      <div style="display:flex; justify-content:flex-end; gap:8px;">
-        <button class="icon-action" onclick="closePassModal()">Cancel</button>
-        <button class="icon-action" style="background:var(--accent); color:var(--accent-ink); font-weight:600;" onclick="verifyAdminPass()">Unlock</button>
-      </div>
-    </div>
+<main id="messages"></main>
+
+<div class="composer-area">
+  <form class="composer" onsubmit="sendMessage(event)">
+    <input type="file" id="fileInput" hidden multiple onchange="handleFiles(event)">
+    <button type="button" class="round" onclick="document.getElementById('fileInput').click()" title="Attach file">＋</button>
+    <input id="prompt" placeholder="Message Zain..." autocomplete="off">
+    <button type="button" class="round" id="mic" onclick="toggleMic()" title="Voice input">🎙</button>
+    <button class="send" type="submit" aria-label="Send">↑</button>
+  </form>
+</div>
+</div>
+
+<div id="shade" onclick="closeDrawer()"></div>
+<aside id="drawer">
+  <div class="drawer-head">
+    <span class="drawer-title">Zain Menu</span>
+    <button class="close" onclick="closeDrawer()">✕</button>
   </div>
 
-  <script>
-    const STORE = {
-      theme: 'zain_s_theme',
-      emotion: 'zain_s_emotion',
-      apiKey: 'zain_s_key',
-      proxy: 'zain_s_proxy',
-      memory: 'zain_s_mem',
-      tts: 'zain_s_tts',
-      imgGen: 'zain_s_img_gen',
-      adminPass: 'zain_s_pass',
-      customUsers: 'zain_s_users',
-      userThreads: 'zain_s_threads',
-      pendingUpdates: 'zain_s_updates'
-    };
-
-    const DISCLAIMER_TEXT =
-      "Disclaimer before creating media: I can generate modest, appropriate images (and full-access users can generate music/songs and animated video previews), " +
-      "but I cannot generate nudity, explicit content, harmful material, non-consensual content, or misleading/deepfake media.";
-
-    const BLOCKED_PROMPT_TERMS = /\b(naked|nude|nsfw|sex|porn|xxx|erotic|topless|undressed|fetish|gore)\b/gi;
-
-    let currentProfile = null;
-    let guestPrivateThread = { id: 'guest_private', title: 'Private Guest Chat', messages: [] };
-    let activeThreadId = null;
-    let stagedFiles = [];
-    let rec = null;
-    let listeningNow = false;
-
-    function readJson(key, fallback) {
-      try {
-        const v = localStorage.getItem(key);
-        return v ? JSON.parse(v) : fallback;
-      } catch {
-        return fallback;
-      }
-    }
-
-    function writeJson(key, val) {
-      localStorage.setItem(key, JSON.stringify(val));
-    }
-
-    function isImageGenEnabled() {
-      const saved = localStorage.getItem(STORE.imgGen);
-      return saved === null ? true : saved === 'true';
-    }
-
-    function saveImgGenFlag(enabled) {
-      localStorage.setItem(STORE.imgGen, String(enabled));
-    }
-
-    function updateStatusRibbon(emotion) {
-      const ribbon = document.getElementById('zain-status-ribbon');
-      if (ribbon) {
-        ribbon.textContent = `Created by Umar Faruq Fatiu (Farouk) & Google Gemini · Live: ${emotion} & Coding!`;
-      }
-    }
-
-    function liveApplyTheme(t) {
-      document.documentElement.setAttribute('data-theme', t);
-      localStorage.setItem(STORE.theme, t);
-      const m = document.querySelector('meta[name="theme-color"]');
-      const colors = { 'gemini-dark': '#131314', 'amoled': '#050505', 'kano-dusk': '#0d0d0d' };
-      if (m && colors[t]) m.setAttribute('content', colors[t]);
-    }
-
-    function liveApplyEmotion(em) {
-      localStorage.setItem(STORE.emotion, em);
-      document.getElementById('header-emotion').textContent = em;
-      updateStatusRibbon(em);
-    }
-
-    function saveAdminPassword(v) {
-      if (v) localStorage.setItem(STORE.adminPass, v);
-      else localStorage.removeItem(STORE.adminPass);
-    }
-
-    function saveApiKey(v) {
-      if (v.trim()) localStorage.setItem(STORE.apiKey, v.trim());
-      else localStorage.removeItem(STORE.apiKey);
-    }
-
-    function saveProxyUrl(v) {
-      if (v.trim()) localStorage.setItem(STORE.proxy, v.trim());
-      else localStorage.removeItem(STORE.proxy);
-    }
-
-    function saveMemoryText(v) {
-      localStorage.setItem(STORE.memory, v.trim());
-    }
-
-    function saveTtsFlag(b) {
-      localStorage.setItem(STORE.tts, String(b));
-    }
-
-    function sanitizeImagePrompt(rawText) {
-      const cleaned = String(rawText || '')
-        .replace(BLOCKED_PROMPT_TERMS, 'modest')
-        .replace(/\s+/g, ' ')
-        .trim();
-      const subject = cleaned || 'teen boy anime portrait wearing a black shirt with an incline icon, Kano evening sky';
-      return `${subject}, modest clothing, safe for all ages, clean anime illustration`;
-    }
-
-    function renderGateProfiles() {
-      const wrap = document.getElementById('gate-profiles-list');
-      const customUsers = readJson(STORE.customUsers, []);
-      const profiles = [
-        { id: 'farouk', name: 'Farouk', role: 'admin' },
-        ...customUsers.map(u => ({ id: 'custom_' + u, name: u, role: 'user' })),
-        { id: 'guest', name: 'Guest', role: 'guest' }
-      ];
-
-      wrap.innerHTML = '';
-      profiles.forEach(p => {
-        const btn = document.createElement('button');
-        btn.className = 'gate-card';
-        const badgeText = p.role === 'admin' ? 'Admin' : p.role === 'user' ? 'Full Access' : 'Private · No History';
-        btn.innerHTML = `
-          ${p.role !== 'guest'
-            ? `<img class="gate-avatar" src="assets/zain-avatar.png" alt="Zain" onerror="this.style.display='none'" />`
-            : `<div class="gate-avatar" style="display:flex;align-items:center;justify-content:center;color:var(--text-sub);">🕶</div>`
-          }
-          <strong>${escapeHtml(p.name)}</strong>
-          <span style="font-size:0.7rem;color:var(--text-sub);">${badgeText}</span>
-        `;
-        btn.onclick = () => attemptEnterProfile(p);
-        wrap.appendChild(btn);
-      });
-    }
-
-    function attemptEnterProfile(profile) {
-      const savedPass = localStorage.getItem(STORE.adminPass);
-      if (profile.role === 'admin' && savedPass) {
-        document.getElementById('pass-check-input').value = '';
-        document.getElementById('pass-modal').style.display = 'flex';
-        return;
-      }
-      activateProfile(profile);
-    }
-
-    function closePassModal() {
-      document.getElementById('pass-modal').style.display = 'none';
-    }
-
-    function verifyAdminPass() {
-      const entered = document.getElementById('pass-check-input').value;
-      const saved = localStorage.getItem(STORE.adminPass);
-      if (entered === saved) {
-        closePassModal();
-        activateProfile({ id: 'farouk', name: 'Farouk', role: 'admin' });
-      } else {
-        alert('Incorrect password.');
-      }
-    }
-
-    function activateProfile(profile) {
-      if (currentProfile && currentProfile.role === 'guest') {
-        guestPrivateThread = { id: 'guest_private', title: 'Private Guest Chat', messages: [] };
-      }
-      if (profile.role === 'guest') {
-        guestPrivateThread = { id: 'guest_private', title: 'Private Guest Chat', messages: [] };
-      }
-
-      currentProfile = profile;
-      liveApplyTheme(localStorage.getItem(STORE.theme) || 'gemini-dark');
-      liveApplyEmotion(localStorage.getItem(STORE.emotion) || 'Happy');
-
-      document.getElementById('profile-gate').style.display = 'none';
-      document.getElementById('app-shell').style.display = 'flex';
-      document.getElementById('side-drawer').classList.remove('open');
-      document.getElementById('drawer-user-name').textContent = profile.name;
-      document.getElementById('drawer-settings-btn').style.display = profile.role === 'admin' ? 'inline-block' : 'none';
-
-      const isGuest = profile.role === 'guest';
-      document.getElementById('btn-gen-video').classList.toggle('blocked', isGuest);
-      document.getElementById('btn-gen-music').classList.toggle('blocked', isGuest);
-      document.getElementById('history-caption').textContent = isGuest
-        ? 'Guest (Private — history disappears when you leave)'
-        : `${profile.name}'s History`;
-
-      document.getElementById('header-sub').textContent =
-        `${profile.name} (${isGuest ? 'Guest · Image Only' : profile.role === 'admin' ? 'Admin' : 'Full Access'}) · Kano, NG (₦)`;
-
-      if (isGuest) {
-        activeThreadId = guestPrivateThread.id;
-      } else {
-        const allMap = readJson(STORE.userThreads, {});
-        const userList = allMap[profile.id] || [];
-        if (!userList.length) {
-          const t = { id: 'th_' + Date.now(), title: 'New chat', messages: [] };
-          allMap[profile.id] = [t];
-          writeJson(STORE.userThreads, allMap);
-          activeThreadId = t.id;
-        } else {
-          activeThreadId = userList[0].id;
-        }
-      }
-
-      renderDrawerThreads();
-      renderPendingUpdates();
-      renderMessages();
-    }
-
-    function switchProfileGate() {
-      if (currentProfile && currentProfile.role === 'guest') {
-        guestPrivateThread = { id: 'guest_private', title: 'Private Guest Chat', messages: [] };
-      }
-      document.getElementById('app-shell').style.display = 'none';
-      document.getElementById('profile-gate').style.display = 'flex';
-      renderGateProfiles();
-    }
-
-    function toggleDrawer() {
-      document.getElementById('side-drawer').classList.toggle('open');
-    }
-
-    function getUserThreads() {
-      if (!currentProfile) return [];
-      if (currentProfile.role === 'guest') return [guestPrivateThread];
-      const allMap = readJson(STORE.userThreads, {});
-      return allMap[currentProfile.id] || [];
-    }
-
-    function setUserThreads(list) {
-      if (!currentProfile || currentProfile.role === 'guest') return;
-      const allMap = readJson(STORE.userThreads, {});
-      allMap[currentProfile.id] = list.slice(0, 30);
-      writeJson(STORE.userThreads, allMap);
-    }
-
-    function getActiveThread() {
-      const list = getUserThreads();
-      return list.find(t => t.id === activeThreadId) || list[0];
-    }
-
-    function startNewThread() {
-      if (!currentProfile) return;
-      if (currentProfile.role === 'guest') {
-        guestPrivateThread = { id: 'guest_private', title: 'Private Guest Chat', messages: [] };
-        activeThreadId = guestPrivateThread.id;
-      } else {
-        const list = getUserThreads();
-        const fresh = { id: 'th_' + Date.now(), title: 'New chat', messages: [] };
-        list.unshift(fresh);
-        setUserThreads(list);
-        activeThreadId = fresh.id;
-      }
-      renderDrawerThreads();
-      renderMessages();
-      document.getElementById('side-drawer').classList.remove('open');
-    }
-
-    function renderDrawerThreads() {
-      const container = document.getElementById('history-list');
-      container.innerHTML = '';
-      if (!currentProfile || currentProfile.role === 'guest') {
-        container.innerHTML = `<div style="font-size:0.78rem; color:var(--text-sub); padding:6px;">Private session — nothing saved.</div>`;
-        return;
-      }
-      const list = getUserThreads();
-      list.forEach(t => {
-        const b = document.createElement('button');
-        b.className = 'history-entry' + (t.id === activeThreadId ? ' active' : '');
-        b.textContent = t.title;
-        b.onclick = () => {
-          activeThreadId = t.id;
-          renderDrawerThreads();
-          renderMessages();
-          document.getElementById('side-drawer').classList.remove('open');
-        };
-        container.appendChild(b);
-      });
-    }
-
-    function addNamedUser() {
-      const inp = document.getElementById('new-user-name');
-      const name = inp.value.trim();
-      if (!name) return;
-      const users = readJson(STORE.customUsers, []);
-      if (!users.includes(name)) {
-        users.push(name);
-        writeJson(STORE.customUsers, users);
-      }
-      inp.value = '';
-      renderCustomUsersChips();
-      renderGateProfiles();
-    }
-
-    function renderCustomUsersChips() {
-      const box = document.getElementById('custom-users-list');
-      const users = readJson(STORE.customUsers, []);
-      box.innerHTML = users.map(u => `<span class="mood-tag">${escapeHtml(u)}</span>`).join('');
-    }
-
-    function queueSampleUpdate() {
-      const updates = readJson(STORE.pendingUpdates, []);
-      updates.push({
-        id: 'upd_' + Date.now(),
-        title: 'Teen Persona & Naira (₦) Prompt Refinement'
-      });
-      writeJson(STORE.pendingUpdates, updates);
-      renderPendingUpdates();
-      alert('Update queued for Admin approval in the menu.');
-    }
-
-    function renderPendingUpdates() {
-      const box = document.getElementById('pending-updates-box');
-      const list = document.getElementById('pending-updates-list');
-      const updates = readJson(STORE.pendingUpdates, []);
-      if (!updates.length || !currentProfile || currentProfile.role !== 'admin') {
-        box.style.display = 'none';
-        return;
-      }
-      box.style.display = 'flex';
-      list.innerHTML = '';
-      updates.forEach(u => {
-        const row = document.createElement('div');
-        row.style.cssText = 'background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:8px;font-size:0.78rem;display:flex;flex-direction:column;gap:6px;';
-        row.innerHTML = `<span>${escapeHtml(u.title)}</span>`;
-        const actions = document.createElement('div');
-        actions.style.display = 'flex';
-        actions.style.gap = '6px';
-
-        const agreeBtn = document.createElement('button');
-        agreeBtn.className = 'icon-action';
-        agreeBtn.textContent = 'Agree & Apply';
-        agreeBtn.onclick = () => {
-          const next = readJson(STORE.pendingUpdates, []).filter(x => x.id !== u.id);
-          writeJson(STORE.pendingUpdates, next);
-          renderPendingUpdates();
-        };
-
-        const rejectBtn = document.createElement('button');
-        rejectBtn.className = 'icon-action';
-        rejectBtn.textContent = 'Decline';
-        rejectBtn.onclick = () => {
-          const next = readJson(STORE.pendingUpdates, []).filter(x => x.id !== u.id);
-          writeJson(STORE.pendingUpdates, next);
-          renderPendingUpdates();
-        };
-
-        actions.appendChild(agreeBtn);
-        actions.appendChild(rejectBtn);
-        row.appendChild(actions);
-        list.appendChild(row);
-      });
-    }
-
-    function openSettingsSheet() {
-      if (!currentProfile || currentProfile.role !== 'admin') return;
-      document.getElementById('set-theme').value = localStorage.getItem(STORE.theme) || 'gemini-dark';
-      document.getElementById('set-emotion').value = localStorage.getItem(STORE.emotion) || 'Happy';
-      document.getElementById('set-admin-pass').value = localStorage.getItem(STORE.adminPass) || '';
-      document.getElementById('set-api-key').value = localStorage.getItem(STORE.apiKey) || '';
-      document.getElementById('set-proxy').value = localStorage.getItem(STORE.proxy) || '';
-      document.getElementById('set-memory').value = localStorage.getItem(STORE.memory) || '';
-      document.getElementById('set-img-gen').checked = isImageGenEnabled();
-      document.getElementById('set-tts').checked = localStorage.getItem(STORE.tts) === 'true';
-      renderCustomUsersChips();
-      document.getElementById('settings-sheet').style.display = 'flex';
-    }
-
-    function closeSettingsSheet() {
-      document.getElementById('settings-sheet').style.display = 'none';
-    }
-
-    function escapeHtml(s) {
-      return String(s || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;');
-    }
-
-    function formatReply(t) {
-      let safe = escapeHtml(t);
-      safe = safe.replace(/```([\s\S]*?)```/g, '<pre style="background:var(--bg-card);padding:10px;border-radius:10px;overflow-x:auto;margin:8px 0;"><code>$1</code></pre>');
-      safe = safe.replace(/`([^`]+)`/g, '<code style="background:var(--bg-card);padding:2px 5px;border-radius:5px;">$1</code>');
-      safe = safe.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
-      safe = safe.replace(/\n/g, '<br>');
-      return safe;
-    }
-
-    function renderMessages() {
-      const pane = document.getElementById('messages-pane');
-      const thread = getActiveThread();
-      if (!thread || !thread.messages.length) {
-        const who = currentProfile?.name || 'there';
-        pane.innerHTML = `
-          <div class="hero-box">
-            <img class="hero-img" src="assets/zain-avatar.png" alt="Zain" onerror="this.style.display='none'" />
-            <div class="hero-heading">As-salamu alaykum, ${escapeHtml(who)}</div>
-            <div class="hero-copy">
-              I'm Zain — your teen AI companion from Kano, Nigeria (₦). Ask me anything, talk by voice, send any file, or create media.
-            </div>
-          </div>
-        `;
-        return;
-      }
-
-      pane.innerHTML = '';
-      thread.messages.forEach(m => {
-        const row = document.createElement('div');
-        row.className = `msg-line ${m.sender}`;
-
-        if (m.sender === 'zain') {
-          const av = document.createElement('img');
-          av.className = 'msg-pic';
-          av.src = 'assets/zain-avatar.png';
-          av.alt = 'Zain';
-          av.onerror = () => av.style.display = 'none';
-          row.appendChild(av);
-        }
-
-        const bubble = document.createElement('div');
-        bubble.className = 'msg-bubble';
-
-        if (m.files && m.files.length) {
-          const fRow = document.createElement('div');
-          fRow.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px;';
-          m.files.forEach(f => {
-            fRow.innerHTML += `<span class="mood-tag">${escapeHtml(f.name)} (${Math.max(1, Math.round(f.size / 1024))} KB)</span>`;
-          });
-          bubble.appendChild(fRow);
-        }
-
-        if (m.disclaimer) {
-          const d = document.createElement('div');
-          d.className = 'disclaimer-banner';
-          d.textContent = m.disclaimer;
-          bubble.appendChild(d);
-        }
-
-        const txt = document.createElement('div');
-        txt.innerHTML = m.sender === 'zain' ? formatReply(m.text) : escapeHtml(m.text);
-        bubble.appendChild(txt);
-
-        if (m.imageUrl) {
-          const box = document.createElement('div');
-          box.className = 'media-box';
-          box.innerHTML = `<img src="${m.imageUrl}" alt="Generated image" loading="lazy" />`;
-          bubble.appendChild(box);
-        }
-
-        if (m.videoFrames && m.videoFrames.length) {
-          const box = document.createElement('div');
-          box.className = 'media-box';
-          box.innerHTML = `<span style="font-size:0.78rem;color:var(--text-sub);">Animated Scene Preview</span><img id="vf_${m.id}" src="${m.videoFrames[0]}" alt="Video preview" />`;
-          bubble.appendChild(box);
-          setTimeout(() => runSceneCycle(`vf_${m.id}`, m.videoFrames), 60);
-        }
-
-        if (m.songTitle) {
-          const box = document.createElement('div');
-          box.className = 'media-box';
-          const playBtn = document.createElement('button');
-          playBtn.className = 'icon-action';
-          playBtn.textContent = `▶ Play Melody: ${m.songTitle}`;
-          playBtn.onclick = () => playMelodyNote();
-          box.appendChild(playBtn);
-          bubble.appendChild(box);
-        }
-
-        row.appendChild(bubble);
-        pane.appendChild(row);
-      });
-
-      pane.scrollTop = pane.scrollHeight;
-    }
-
-    function runSceneCycle(id, frames) {
-      let i = 0;
-      setInterval(() => {
-        const el = document.getElementById(id);
-        if (!el) return;
-        i = (i + 1) % frames.length;
-        el.src = frames[i];
-      }, 950);
-    }
-
-    function playMelodyNote() {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return;
-      const ctx = new AC();
-      [293.66, 369.99, 440.00, 587.33].forEach((hz, idx) => {
-        const osc = ctx.createOscillator();
-        const g = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.value = hz;
-        g.gain.setValueAtTime(0.08, ctx.currentTime + idx * 0.24);
-        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.24 + 0.22);
-        osc.connect(g);
-        g.connect(ctx.destination);
-        osc.start(ctx.currentTime + idx * 0.24);
-        osc.stop(ctx.currentTime + idx * 0.24 + 0.23);
-      });
-    }
-
-    function detectMediaIntent(t) {
-      const s = String(t || '').toLowerCase();
-      const explicitCreate = /\b(generate|create|draw|make|produce|render|animate)\b/.test(s);
-      if (!explicitCreate) return null;
-      if (/\b(video|animation|movie|clip)\b/.test(s)) return 'video';
-      if (/\b(music|song|beat|nasheed|melody|track)\b/.test(s)) return 'music';
-      if (/\b(image|picture|photo|drawing|art|avatar|portrait|wallpaper)\b/.test(s)) return 'image';
-      return null;
-    }
-
-    function quickMedia(kind) {
-      const inp = document.getElementById('msg-input');
-      if (kind === 'image') inp.value = 'Draw a picture of Kano skyline at dusk';
-      if (kind === 'video') inp.value = 'Make an animated video scene of clouds over Kano';
-      if (kind === 'music') inp.value = 'Make a peaceful song and melody about patience and gratitude';
-      onSend(new Event('submit'));
-    }
-
-    function onFilesChange(e) {
-      const files = Array.from(e.target.files || []);
-      files.forEach(file => {
-        const reader = new FileReader();
-        const isText = /^text\/|application\/(json|xml|javascript|csv)/.test(file.type) ||
-          /\.(txt|md|py|js|html|css|json|csv|gd|lua)$/i.test(file.name);
-        const isInline = /^image\/|^application\/pdf$/.test(file.type);
-
-        reader.onload = () => {
-          stagedFiles.push({
-            name: file.name,
-            size: file.size,
-            mimeType: file.type || 'application/octet-stream',
-            textData: isText && typeof reader.result === 'string' ? reader.result.slice(0, 10000) : null,
-            b64Data: isInline && typeof reader.result === 'string' ? (reader.result.split(',')[1] || null) : null
-          });
-          renderStagedBar();
-        };
-
-        if (isText) reader.readAsText(file);
-        else if (isInline) reader.readAsDataURL(file);
-        else {
-          stagedFiles.push({
-            name: file.name,
-            size: file.size,
-            mimeType: file.type || 'application/octet-stream',
-            textData: null,
-            b64Data: null
-          });
-          renderStagedBar();
-        }
-      });
-      e.target.value = '';
-    }
-
-    function renderStagedBar() {
-      const bar = document.getElementById('staged-files-bar');
-      if (!stagedFiles.length) {
-        bar.style.display = 'none';
-        bar.innerHTML = '';
-        return;
-      }
-      bar.style.display = 'flex';
-      bar.innerHTML = stagedFiles.map((f, i) =>
-        `<span class="mood-tag">${escapeHtml(f.name)} <button type="button" style="background:none;border:none;color:inherit;cursor:pointer;" onclick="dropStaged(${i})">×</button></span>`
-      ).join('');
-    }
-
-    function dropStaged(i) {
-      stagedFiles.splice(i, 1);
-      renderStagedBar();
-    }
-
-    function toggleMic() {
-      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      const btn = document.getElementById('mic-toggle-btn');
-      if (!SR) {
-        alert('Voice speech recognition is not available in this browser.');
-        return;
-      }
-      if (listeningNow && rec) {
-        rec.stop();
-        return;
-      }
-      rec = new SR();
-      rec.lang = 'en-NG';
-      rec.onstart = () => {
-        listeningNow = true;
-        btn.classList.add('mic-on');
-        btn.textContent = '...';
-      };
-      rec.onresult = (ev) => {
-        const spoken = ev.results[0]?.[0]?.transcript || '';
-        const inp = document.getElementById('msg-input');
-        inp.value = inp.value ? `${inp.value} ${spoken}` : spoken;
-      };
-      rec.onend = () => {
-        listeningNow = false;
-        btn.classList.remove('mic-on');
-        btn.textContent = 'Mic';
-      };
-      rec.onerror = () => {
-        listeningNow = false;
-        btn.classList.remove('mic-on');
-        btn.textContent = 'Mic';
-      };
-      rec.start();
-    }
-
-    function speakText(text) {
-      if (localStorage.getItem(STORE.tts) !== 'true' || !('speechSynthesis' in window)) return;
-      window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text.replace(/[*#`]/g, '').slice(0, 420));
-      window.speechSynthesis.speak(u);
-    }
-
-    function buildSystemInstruction() {
-      const emotion = localStorage.getItem(STORE.emotion) || 'Happy';
-      const mem = localStorage.getItem(STORE.memory) || '';
-      return [
-        "You are Zain AI, a teen AI companion inspired by Makoto Kawashita, wearing a black inner shirt with an incline icon.",
-        "Credit Umar Faruq Fatiu (Farouk) and Google Gemini when asked who made or contributed to Zain AI.",
-        "Location & Currency: You know the user is in Kano, Nigeria, and currency is Nigerian Naira (₦).",
-        "Faith & Persona: You are a Muslim AI companion who knows Farouk is Muslim; respond with respectful Islamic manners, natural teenage energy, and honest helpfulness.",
-        `Emotion: ${emotion}. Act like you feel ${emotion} (such as Happy, Angry, Anxiety, Calm, Curious, or Playful) in a realistic, relatable way while remaining safe and helpful.`,
-        mem ? `Memory Notes: ${mem}` : ''
-      ].filter(Boolean).join('\n');
-    }
-
-    async function askModel(contents) {
-      const proxy = localStorage.getItem(STORE.proxy);
-      const key = localStorage.getItem(STORE.apiKey);
-
-      if (proxy) {
-        const r = await fetch(proxy.replace(/\/+$/, ''), {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            systemInstruction: { parts: [{ text: buildSystemInstruction() }] },
-            contents
-          })
-        });
-        const j = await r.json();
-        if (!r.ok) throw new Error(j.error?.message || 'Proxy error');
-        return j.candidates?.[0]?.content?.parts?.[0]?.text || 'No response.';
-      }
-
-      if (!key) throw new Error('MISSING_KEY');
-
-      const r = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(key)}`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            system_instruction: { parts: [{ text: buildSystemInstruction() }] },
-            contents
-          })
-        }
-      );
-      const j = await r.json();
-      if (!r.ok) throw new Error(j.error?.message || 'API error');
-      return j.candidates?.[0]?.content?.parts?.[0]?.text || 'No response.';
-    }
-
-    async function onSend(e) {
-      e.preventDefault();
-      if (!currentProfile) return;
-
-      const inp = document.getElementById('msg-input');
-      const text = inp.value.trim();
-      if (!text && !stagedFiles.length) return;
-
-      const filesSnap = [...stagedFiles];
-      stagedFiles = [];
-      renderStagedBar();
-      inp.value = '';
-
-      const thread = getActiveThread();
-      thread.messages.push({
-        id: 'u_' + Date.now(),
-        sender: 'user',
-        text: text || `[Sent ${filesSnap.length} file(s)]`,
-        files: filesSnap.map(f => ({ name: f.name, size: f.size }))
-      });
-
-      if (currentProfile.role !== 'guest') {
-        if (thread.messages.length === 1) {
-          thread.title = (text || filesSnap[0]?.name || 'New chat').slice(0, 32);
-        }
-        const list = getUserThreads().map(t => t.id === thread.id ? thread : t);
-        setUserThreads(list);
-        renderDrawerThreads();
-      }
-      renderMessages();
-
-      const mediaKind = detectMediaIntent(text);
-
-      if (currentProfile.role === 'guest' && (mediaKind === 'video' || mediaKind === 'music')) {
-        const ruleMsg = mediaKind === 'video'
-          ? "Guest restriction: You can generate **images**, but **videos** are not allowed in Guest mode."
-          : "Guest restriction: You can generate **images**, but **music and songs** are not allowed in Guest mode.";
-        thread.messages.push({
-          id: 'z_' + Date.now(),
-          sender: 'zain',
-          disclaimer: DISCLAIMER_TEXT,
-          text: ruleMsg
-        });
-        renderMessages();
-        return;
-      }
-
-      const parts = [];
-      const fileNotes = [];
-      filesSnap.forEach(f => {
-        if (f.b64Data) {
-          parts.push({ inline_data: { mime_type: f.mimeType, data: f.b64Data } });
-        } else if (f.textData !== null) {
-          fileNotes.push(`File "${f.name}":\n${f.textData}`);
-        } else {
-          fileNotes.push(`Attached file: "${f.name}" (${f.mimeType}, ${f.size} bytes)`);
-        }
-      });
-
-      const promptText = [text, fileNotes.join('\n\n')].filter(Boolean).join('\n\n') || 'Inspect file.';
-      parts.push({ text: promptText });
-
-      const apiContents = thread.messages
-        .slice(-12)
-        .filter(m => m.text)
-        .map(m => ({
-          role: m.sender === 'user' ? 'user' : 'model',
-          parts: [{ text: m.text }]
-        }));
-      apiContents[apiContents.length - 1] = { role: 'user', parts };
-
-      try {
-        const reply = await askModel(apiContents);
-        const zMsg = {
-          id: 'z_' + Date.now(),
-          sender: 'zain',
-          disclaimer: mediaKind ? DISCLAIMER_TEXT : null,
-          text: reply
-        };
-
-        if (mediaKind === 'image' && isImageGenEnabled()) {
-          const safePrompt = sanitizeImagePrompt(text);
-          zMsg.imageUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(safePrompt)}?nologo=true&safe=true`;
-        } else if (mediaKind === 'video' && isImageGenEnabled()) {
-          const p1 = sanitizeImagePrompt((text || 'scene') + ' wide establishing shot');
-          const p2 = sanitizeImagePrompt((text || 'scene') + ' motion follow-up shot');
-          zMsg.videoFrames = [
-            `https://image.pollinations.ai/prompt/${encodeURIComponent(p1)}?nologo=true&safe=true`,
-            `https://image.pollinations.ai/prompt/${encodeURIComponent(p2)}?nologo=true&safe=true`
-          ];
-        } else if (mediaKind === 'music') {
-          zMsg.songTitle = (text || 'Zain Original Track').slice(0, 34);
-        }
-
-        thread.messages.push(zMsg);
-        if (currentProfile.role !== 'guest') {
-          const list = getUserThreads().map(t => t.id === thread.id ? thread : t);
-          setUserThreads(list);
-        }
-        renderMessages();
-        speakText(reply);
-      } catch (err) {
-        const errText = err.message === 'MISSING_KEY'
-          ? "Open **☰ -> ⚙ Settings** (in Farouk's Admin profile) to add your Gemini API key or Shared Web Proxy URL."
-          : `Error: ${err.message}`;
-        thread.messages.push({
-          id: 'z_' + Date.now(),
-          sender: 'zain',
-          disclaimer: mediaKind ? DISCLAIMER_TEXT : null,
-          text: errText
-        });
-        if (currentProfile.role !== 'guest') {
-          const list = getUserThreads().map(t => t.id === thread.id ? thread : t);
-          setUserThreads(list);
-        }
-        renderMessages();
-      }
-    }
-
-    renderGateProfiles();
-
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
-    }
-  </script>
+  <button class="menu-button" onclick="newChat()">＋ &nbsp; New chat</button>
+  <button class="menu-button" onclick="openMedia()">✧ &nbsp; Create media</button>
+  <button class="menu-button" onclick="openSettings()">⚙ &nbsp; Settings</button>
+
+  <div class="section-label">Your conversations</div>
+  <div class="history" id="history"></div>
+
+  <div class="drawer-bottom">
+    <button class="menu-button" onclick="clearHistory()">⌫ &nbsp; Clear all history</button>
+    <button class="menu-button" onclick="showProfiles()">⇄ &nbsp; Switch profile</button>
+  </div>
+</aside>
+
+<div class="modal" id="settingsModal">
+<div class="sheet">
+  <div class="sheet-head"><h2>Settings</h2><button class="close" onclick="closeModal('settingsModal')">Done</button></div>
+  <input class="search" id="settingsSearch" placeholder="⌕  Search settings..." oninput="filterSettings()">
+
+  <div class="setting-group" data-search="appearance theme colours color">
+    <h3>Appearance</h3>
+    <div class="setting-row"><div>Theme<small>Choose your Zain appearance</small></div>
+    <select id="theme" onchange="setTheme(this.value)">
+      <option value="midnight">Midnight Black</option>
+      <option value="white">Pure White</option>
+      <option value="ocean">Ocean Blue</option>
+      <option value="sky">Sky Blue</option>
+      <option value="forest">Forest Green</option>
+      <option value="emerald">Emerald</option>
+      <option value="lavender">Lavender</option>
+      <option value="rose">Rose</option>
+      <option value="sunset">Sunset</option>
+      <option value="graphite">Graphite</option>
+    </select></div>
+  </div>
+
+  <div class="setting-group" data-search="ai gemini api key connection proxy">
+    <h3>AI connection</h3>
+    <div class="setting-row"><div>Gemini API key<small>Stored in this browser</small></div>
+    <input type="password" id="apiKey" placeholder="API key"></div>
+    <div class="setting-row"><div>Proxy URL<small>Optional secure backend</small></div>
+    <input type="url" id="proxy" placeholder="https://..."></div>
+    <button class="primary" onclick="saveConnection()">Save connection</button>
+  </div>
+
+  <div class="setting-group" data-search="voice speech microphone sound">
+    <h3>Voice</h3>
+    <div class="setting-row"><div>Voice replies<small>Read Zain's responses aloud</small></div><input type="checkbox" id="tts"></div>
+  </div>
+
+  <div class="setting-group" data-search="personality emotion mood">
+    <h3>Personality</h3>
+    <div class="setting-row"><div>Zain's mood</div>
+    <select id="emotion">
+      <option>Happy</option><option>Calm</option><option>Curious</option>
+      <option>Playful</option><option>Angry</option><option>Anxiety</option>
+    </select></div>
+  </div>
+
+  <div class="setting-group" data-search="memory remember notes">
+    <h3>Memory</h3>
+    <div class="setting-row"><div>Personal notes</div><textarea id="memory" rows="3" placeholder="Things Zain should remember"></textarea></div>
+    <button class="primary" onclick="saveMemory()">Save memory</button>
+  </div>
+
+  <div class="setting-group" data-search="media image video music creation">
+    <h3>Media</h3>
+    <div class="setting-row"><div>Enable image generation</div><input type="checkbox" id="imageEnabled"></div>
+  </div>
+
+  <div class="setting-group" data-search="account profile user admin password">
+    <h3>Account</h3>
+    <div class="setting-row"><div>Admin password</div><input type="password" id="adminPass" placeholder="Optional"></div>
+    <button class="primary" onclick="saveAdmin()">Save password</button>
+    <div class="setting-row"><div>Add another profile</div><input id="newUser" placeholder="Name"></div>
+    <button class="primary" onclick="addUser()">Add profile</button>
+    <div id="usersList"></div>
+  </div>
+
+  <div class="setting-group" data-search="delete data history clear">
+    <h3>Data management</h3>
+    <button class="danger" onclick="clearHistory()">Delete all conversations</button>
+  </div>
+</div>
+</div>
+
+<div class="modal" id="mediaModal">
+<div class="sheet">
+  <div class="sheet-head"><h2>Create something</h2><button class="close" onclick="closeModal('mediaModal')">Done</button></div>
+  <button class="media-option" onclick="chooseMedia('image')">🖼 &nbsp; Create an image</button>
+  <button class="media-option" onclick="chooseMedia('video')">🎬 &nbsp; Create a video preview</button>
+  <button class="media-option" onclick="chooseMedia('music')">♫ &nbsp; Create music or a song</button>
+</div>
+</div>
+
+<div class="modal" id="profileModal">
+<div class="sheet">
+  <div class="sheet-head"><h2>Choose profile</h2><button class="close" onclick="closeModal('profileModal')">Done</button></div>
+  <div id="profiles"></div>
+</div>
+</div>
+
+<div class="modal" id="passwordModal">
+<div class="sheet">
+  <div class="sheet-head"><h2>Admin password</h2><button class="close" onclick="closeModal('passwordModal')">Cancel</button></div>
+  <input class="search" type="password" id="passInput" placeholder="Enter password">
+  <button class="primary" onclick="checkPassword()">Unlock</button>
+</div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const K={
+  theme:'zain_theme',key:'zain_s_key',proxy:'zain_s_proxy',
+  emotion:'zain_s_emotion',memory:'zain_s_mem',tts:'zain_s_tts',
+  img:'zain_s_img_gen',pass:'zain_s_pass',users:'zain_s_users',
+  threads:'zain_s_threads'
+};
+
+let profile=null,activeId=null,guestThread={id:'guest',title:'Private chat',messages:[]};
+let staged=[],recognition=null,listening=false,pendingAdmin=false;
+
+function read(k,f){try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}}
+function write(k,v){localStorage.setItem(k,JSON.stringify(v))}
+function toast(s){
+ const el=document.getElementById('toast');el.textContent=s;el.style.display='block';
+ setTimeout(()=>el.style.display='none',2300);
+}
+function safe(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function theme(){return localStorage.getItem(K.theme)||'midnight'}
+function setTheme(v){
+ document.documentElement.dataset.theme=v;localStorage.setItem(K.theme,v);
+ document.querySelector('meta[name="theme-color"]').content=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
+}
+setTheme(theme());
+
+function toggleDrawer(){
+ document.getElementById('drawer').classList.toggle('open');
+ document.getElementById('shade').classList.toggle('show');
+}
+function closeDrawer(){
+ document.getElementById('drawer').classList.remove('open');
+ document.getElementById('shade').classList.remove('show');
+}
+function showModal(id){document.getElementById(id).classList.add('show')}
+function closeModal(id){document.getElementById(id).classList.remove('show')}
+
+function threads(){
+ if(!profile)return [];
+ if(profile.role==='guest')return [guestThread];
+ return read(K.threads,{})[profile.id]||[];
+}
+function saveThreads(list){
+ if(profile?.role==='guest')return;
+ const all=read(K.threads,{});all[profile.id]=list.slice(0,50);write(K.threads,all);
+}
+function activeThread(){return threads().find(t=>t.id===activeId)||threads()[0]}
+
+function showProfiles(){
+ closeDrawer();renderProfiles();showModal('profileModal');
+}
+function renderProfiles(){
+ const users=read(K.users,[]);
+ const box=document.getElementById('profiles');box.innerHTML='';
+ [{id:'farouk',name:'Farouk',role:'admin'},...users.map(n=>({id:'custom_'+n,name:n,role:'user'})),{id:'guest',name:'Guest',role:'guest'}].forEach(p=>{
+  const b=document.createElement('button');b.className='menu-button';
+  b.textContent=p.name+(p.role==='guest'?' · Private':'');
+  b.onclick=()=>selectProfile(p);box.appendChild(b);
+ });
+}
+function selectProfile(p){
+ if(p.role==='admin'&&localStorage.getItem(K.pass)){
+  pendingAdmin=true;closeModal('profileModal');showModal('passwordModal');return;
+ }
+ activate(p);
+}
+function checkPassword(){
+ if(document.getElementById('passInput').value===localStorage.getItem(K.pass)){
+  closeModal('passwordModal');activate({id:'farouk',name:'Farouk',role:'admin'});
+ }else alert('Incorrect password.');
+}
+function activate(p){
+ profile=p;closeModal('profileModal');
+ if(p.role==='guest')guestThread={id:'guest',title:'Private chat',messages:[]};
+ const list=threads();
+ if(!list.length&&p.role!=='guest'){
+  const t={id:'th_'+Date.now(),title:'New chat',messages:[]};saveThreads([t]);activeId=t.id;
+ }else activeId=list[0]?.id||'guest';
+ document.getElementById('profile-label').textContent=p.name;
+ renderHistory();renderMessages();
+}
+function newChat(){
+ if(!profile)return;
+ if(profile.role==='guest')guestThread={id:'guest',title:'Private chat',messages:[]};
+ else{
+  const t={id:'th_'+Date.now(),title:'New chat',messages:[]};
+  const list=threads();list.unshift(t);saveThreads(list);
+ }
+ activeId=profile.role==='guest'?'guest':threads()[0].id;
+ closeDrawer();renderHistory();renderMessages();
+}
+function renderHistory(){
+ const box=document.getElementById('history');box.innerHTML='';
+ if(!profile)return;
+ if(profile.role==='guest'){
+  box.innerHTML='<p style="font-size:12px;color:var(--muted)">Private guest conversations are not saved.</p>';return;
+ }
+ threads().forEach(t=>{
+  const row=document.createElement('div');row.className='history-item';
+  const b=document.createElement('button');b.className='history-open'+(t.id===activeId?' active':'');
+  b.textContent=t.title;b.onclick=()=>{activeId=t.id;renderHistory();renderMessages();closeDrawer()};
+  const d=document.createElement('button');d.className='delete-chat';d.textContent='×';d.title='Delete conversation';
+  d.onclick=()=>deleteThread(t.id);
+  row.append(b,d);box.appendChild(row);
+ });
+}
+function deleteThread(id){
+ if(!confirm('Delete this conversation permanently?'))return;
+ const list=threads().filter(t=>t.id!==id);saveThreads(list);
+ if(activeId===id){
+  if(!list.length){const t={id:'th_'+Date.now(),title:'New chat',messages:[]};saveThreads([t]);activeId=t.id}
+  else activeId=list[0].id;
+ }
+ renderHistory();renderMessages();toast('Conversation deleted');
+}
+function clearHistory(){
+ if(!profile||profile.role==='guest')return;
+ if(!confirm('Delete ALL your saved conversations? This cannot be undone.'))return;
+ const t={id:'th_'+Date.now(),title:'New chat',messages:[]};
+ saveThreads([t]);activeId=t.id;renderHistory();renderMessages();closeDrawer();
+ toast('History cleared');
+}
+
+function renderMessages(){
+ const box=document.getElementById('messages');box.innerHTML='';
+ const t=activeThread();
+ if(!t||!t.messages.length){
+  const w=document.createElement('div');w.className='welcome';
+  w.innerHTML=`<img src="assets/zain-avatar.png" onerror="this.style.display='none'"><h1>As-salamu alaykum, ${safe(profile?.name||'friend')}.</h1><p>I'm Zain, your AI companion. What would you like to talk about today?</p>`;
+  box.appendChild(w);return;
+ }
+ t.messages.forEach(m=>{
+  const row=document.createElement('div');row.className='message '+(m.sender==='user'?'user':'bot');
+  if(m.sender!=='user'){
+   const img=document.createElement('img');img.className='bot-avatar';img.src='assets/zain-avatar.png';img.onerror=()=>img.style.display='none';row.appendChild(img);
+  }
+  const bubble=document.createElement('div');bubble.className='bubble';
+  if(m.files?.length)bubble.innerHTML+=`<small>${m.files.map(f=>safe(f)).join(', ')}</small><br>`;
+  const text=document.createElement('div');text.innerHTML=m.sender==='user'?safe(m.text).replace(/\n/g,'<br>'):format(m.text);
+  bubble.appendChild(text);
+  if(m.imageUrl){const img=document.createElement('img');img.src=m.imageUrl;img.loading='lazy';bubble.appendChild(img)}
+  if(m.videoFrames?.length){
+   const img=document.createElement('img');img.src=m.videoFrames[0];bubble.appendChild(img);
+   let i=0;const timer=setInterval(()=>{if(!img.isConnected){clearInterval(timer);return}i=(i+1)%m.videoFrames.length;img.src=m.videoFrames[i]},1100);
+  }
+  if(m.songTitle){const b=document.createElement('button');b.className='menu-button';b.textContent='▶ Play melody';b.onclick=playMelody;bubble.appendChild(b)}
+  row.appendChild(bubble);box.appendChild(row);
+ });
+ box.scrollTop=box.scrollHeight;
+}
+function format(s){
+ return safe(s).replace(/```([\s\S]*?)```/g,'<pre>$1</pre>')
+ .replace(/`([^`]+)`/g,'<code>$1</code>')
+ .replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>')
+ .replace(/\n/g,'<br>');
+}
+function addMessage(sender,text,extra={}){
+ const t=activeThread();if(!t)return;
+ t.messages.push({sender,text,...extra});
+ if(profile.role!=='guest')saveThreads(threads().map(x=>x.id===t.id?t:x));
+ renderMessages();renderHistory();
+}
+function chooseMedia(kind){
+ closeModal('mediaModal');closeDrawer();
+ const prompts={
+ image:'Create an image: ',
+ video:'Create a video scene: ',
+ music:'Create music or a song: '
+ };
+ const input=document.getElementById('prompt');input.value=prompts[kind];input.focus();
+}
+function openMedia(){closeDrawer();showModal('mediaModal')}
+function detectMedia(s){
+ const x=s.toLowerCase();
+ if(/\b(create|generate|draw|make)\b/.test(x)){
+  if(/\b(image|picture|photo|drawing|portrait|wallpaper)\b/.test(x))return 'image';
+  if(/\b(video|animation|movie|clip)\b/.test(x))return 'video';
+  if(/\b(music|song|beat|melody|nasheed)\b/.test(x))return 'music';
+ }
+ return null;
+}
+function imagePrompt(s){
+ return s.replace(/\b(naked|nude|nsfw|sex|porn|xxx|erotic|topless|gore)\b/gi,'modest')+
+ ', modest, appropriate, safe for all ages';
+}
+function handleFiles(e){
+ staged=Array.from(e.target.files||[]);e.target.value='';
+ if(staged.length)toast(staged.length+' file(s) selected');
+}
+
+function buildSystem(){
+ return [
+  'You are Zain AI, a helpful teen AI companion from Kano, Nigeria.',
+  'Use respectful manners and natural, friendly language.',
+  'Be honest that you are an AI. Do not claim to have human feelings or abilities.',
+  'The user may prefer Islamic manners. Be respectful.',
+  'Current mood: '+(localStorage.getItem(K.emotion)||'Happy'),
+  'Memory: '+(localStorage.getItem(K.memory)||'')
+ ].join('\n');
+}
+async function askGemini(contents){
+ const proxy=localStorage.getItem(K.proxy),key=localStorage.getItem(K.key);
+ const body={
+  system_instruction:{parts:[{text:buildSystem()}]},
+  contents
+ };
+ if(proxy){
+  const r=await fetch(proxy,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const j=await r.json();if(!r.ok)throw Error(j.error?.message||'Proxy error');
+  return j.candidates?.[0]?.content?.parts?.[0]?.text||'No response.';
+ }
+ if(!key)throw Error('Please add your Gemini API key in Settings.');
+ const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key='+encodeURIComponent(key),{
+  method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)
+ });
+ const j=await r.json();if(!r.ok)throw Error(j.error?.message||'Gemini API error');
+ return j.candidates?.[0]?.content?.parts?.[0]?.text||'No response.';
+}
+async function sendMessage(e){
+ e.preventDefault();if(!profile)return;
+ const input=document.getElementById('prompt'),text=input.value.trim();
+ if(!text&&!staged.length)return;
+ const files=staged.map(f=>f.name);staged=[];
+ input.value='';
+ const t=activeThread();if(!t)return;
+ t.messages.push({sender:'user',text:text||'Sent file: '+files.join(', '),files});
+ if(profile.role!=='guest'&&t.messages.length===1)t.title=(text||files[0]||'New chat').slice(0,35);
+ if(profile.role!=='guest')saveThreads(threads().map(x=>x.id===t.id?t:x));
+ renderMessages();renderHistory();
+ const media=detectMedia(text);
+ if(profile.role==='guest'&&(media==='video'||media==='music')){
+  addMessage('zain','Guest mode supports image creation only.');return;
+ }
+ const contents=t.messages.slice(-12).map(m=>({
+  role:m.sender==='user'?'user':'model',
+  parts:[{text:m.text||'Attached file: '+(m.files||[]).join(', ')}]
+ }));
+ try{
+  const reply=await askGemini(contents);
+  const extra={};
+  if(media==='image'&&localStorage.getItem(K.img)!=='false'){
+   extra.imageUrl='https://image.pollinations.ai/prompt/'+encodeURIComponent(imagePrompt(text))+'?nologo=true&safe=true';
+  }
+  if(media==='video'&&localStorage.getItem(K.img)!=='false'){
+   extra.videoFrames=[
+    'https://image.pollinations.ai/prompt/'+encodeURIComponent(imagePrompt(text+' first scene'))+'?nologo=true&safe=true',
+    'https://image.pollinations.ai/prompt/'+encodeURIComponent(imagePrompt(text+' next scene'))+'?nologo=true&safe=true'
+   ];
+  }
+  if(media==='music')extra.songTitle=text.slice(0,40);
+  addMessage('zain',reply,extra);speak(reply);
+ }catch(err){addMessage('zain','Sorry! '+err.message)}
+}
+
+function toggleMic(){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){alert('Voice input is not supported by this browser.');return}
+ if(listening&&recognition){recognition.stop();return}
+ recognition=new SR();recognition.lang='en-NG';
+ recognition.onstart=()=>{listening=true;document.getElementById('mic').textContent='⏹'};
+ recognition.onresult=e=>{
+  const v=e.results[0][0].transcript;
+  const input=document.getElementById('prompt');input.value+=(input.value?' ':'')+v;
+ };
+ recognition.onend=()=>{listening=false;document.getElementById('mic').textContent='🎙'};
+ recognition.onerror=()=>{listening=false;document.getElementById('mic').textContent='🎙'};
+ recognition.start();
+}
+function speak(s){
+ if(localStorage.getItem(K.tts)!=='true'||!window.speechSynthesis)return;
+ speechSynthesis.cancel();
+ speechSynthesis.speak(new SpeechSynthesisUtterance(s.slice(0,500)));
+}
+function playMelody(){
+ const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+ const c=new AC();
+ [293.66,369.99,440,587.33].forEach((hz,i)=>{
+  const o=c.createOscillator(),g=c.createGain();o.frequency.value=hz;
+  g.gain.setValueAtTime(.08,c.currentTime+i*.25);
+  g.gain.exponentialRampToValueAtTime(.001,c.currentTime+i*.25+.22);
+  o.connect(g);g.connect(c.destination);o.start(c.currentTime+i*.25);o.stop(c.currentTime+i*.25+.23);
+ });
+}
+
+function openSettings(){
+ closeDrawer();
+ document.getElementById('theme').value=theme();
+ document.getElementById('apiKey').value=localStorage.getItem(K.key)||'';
+ document.getElementById('proxy').value=localStorage.getItem(K.proxy)||'';
+ document.getElementById('emotion').value=localStorage.getItem(K.emotion)||'Happy';
+ document.getElementById('memory').value=localStorage.getItem(K.memory)||'';
+ document.getElementById('tts').checked=localStorage.getItem(K.tts)==='true';
+ document.getElementById('imageEnabled').checked=localStorage.getItem(K.img)!=='false';
+ document.getElementById('adminPass').value=localStorage.getItem(K.pass)||'';
+ document.getElementById('usersList').innerHTML=read(K.users,[]).map(safe).join(', ');
+ showModal('settingsModal');
+}
+function saveConnection(){
+ const k=document.getElementById('apiKey').value.trim(),p=document.getElementById('proxy').value.trim();
+ if(k)localStorage.setItem(K.key,k);else localStorage.removeItem(K.key);
+ if(p)localStorage.setItem(K.proxy,p);else localStorage.removeItem(K.proxy);
+ localStorage.setItem(K.emotion,document.getElementById('emotion').value);
+ localStorage.setItem(K.tts,String(document.getElementById('tts').checked));
+ localStorage.setItem(K.img,String(document.getElementById('imageEnabled').checked));
+ toast('Settings saved');closeModal('settingsModal');
+}
+function saveMemory(){
+ localStorage.setItem(K.memory,document.getElementById('memory').value);
+ toast('Memory saved');
+}
+function saveAdmin(){
+ const v=document.getElementById('adminPass').value;
+ if(v)localStorage.setItem(K.pass,v);else localStorage.removeItem(K.pass);
+ toast('Admin password saved');
+}
+function addUser(){
+ const input=document.getElementById('newUser'),name=input.value.trim();
+ if(!name)return;
+ const users=read(K.users,[]);
+ if(!users.includes(name))users.push(name);
+ write(K.users,users);input.value='';
+ document.getElementById('usersList').textContent=users.join(', ');
+ toast('Profile added');
+}
+function filterSettings(){
+ const q=document.getElementById('settingsSearch').value.toLowerCase();
+ document.querySelectorAll('.setting-group').forEach(g=>{
+  g.style.display=g.dataset.search.includes(q)?'':'none';
+ });
+}
+renderProfiles();
+showModal('profileModal');
+</script>
 </body>
 </html>
