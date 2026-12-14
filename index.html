@@ -1,0 +1,1477 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="gemini-dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#131314" />
+  <link rel="manifest" href="manifest.json" />
+  <title>Zain AI</title>
+  <style>
+    :root,
+    [data-theme="gemini-dark"] {
+      --bg-main: #131314;
+      --bg-drawer: #18191c;
+      --bg-card: #1e1f24;
+      --bg-pill: #282a2f;
+      --border: #303136;
+      --text-main: #e3e3e3;
+      --text-sub: #9aa0a6;
+      --accent: #a8c7fa;
+      --accent-ink: #062e6f;
+      --warn-bg: #251d13;
+      --warn-border: #5c4522;
+    }
+
+    [data-theme="amoled"] {
+      --bg-main: #050505;
+      --bg-drawer: #0c0c0e;
+      --bg-card: #141417;
+      --bg-pill: #1d1e22;
+      --border: #26262b;
+      --text-main: #f3f4f6;
+      --text-sub: #8e8e93;
+      --accent: #ffffff;
+      --accent-ink: #050505;
+      --warn-bg: #1d160d;
+      --warn-border: #4a3719;
+    }
+
+    [data-theme="kano-dusk"] {
+      --bg-main: #0d0d0d;
+      --bg-drawer: #11141c;
+      --bg-card: #171a24;
+      --bg-pill: #202432;
+      --border: #3a291b;
+      --text-main: #f5f3f0;
+      --text-sub: #b0a89f;
+      --accent: #ff7a00;
+      --accent-ink: #0d0d0d;
+      --warn-bg: #24170c;
+      --warn-border: #ff7a00;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Google Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: var(--bg-main);
+      color: var(--text-main);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    #profile-gate {
+      position: fixed;
+      inset: 0;
+      background: var(--bg-main);
+      z-index: 200;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      gap: 18px;
+    }
+
+    .gate-profiles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      justify-content: center;
+      max-width: 520px;
+    }
+
+    .gate-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px 20px;
+      color: var(--text-main);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      min-width: 120px;
+    }
+
+    .gate-avatar {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1.5px solid var(--accent);
+      background: var(--bg-drawer);
+    }
+
+    #app-shell {
+      display: none;
+      flex-direction: column;
+      height: 100dvh;
+      width: 100%;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      background: var(--bg-main);
+      border-bottom: 1px solid var(--border);
+      gap: 8px;
+    }
+
+    .top-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .icon-action {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .title-stack {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      font-size: 1rem;
+    }
+
+    .mood-tag {
+      font-size: 0.72rem;
+      color: var(--accent);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 1px 8px;
+      border-radius: 999px;
+    }
+
+    .sub-line {
+      font-size: 0.72rem;
+      color: var(--text-sub);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .credit-ribbon {
+      font-size: 0.7rem;
+      color: var(--accent);
+      background: var(--bg-drawer);
+      border-bottom: 1px solid var(--border);
+      padding: 4px 14px;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .body-area {
+      flex: 1;
+      display: flex;
+      position: relative;
+      min-height: 0;
+    }
+
+    #side-drawer {
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 290px;
+      max-width: 84vw;
+      background: var(--bg-drawer);
+      border-right: 1px solid var(--border);
+      z-index: 120;
+      display: none;
+      flex-direction: column;
+      padding: 14px;
+      gap: 10px;
+    }
+
+    #side-drawer.open {
+      display: flex;
+    }
+
+    .drawer-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .new-chat-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .history-scroll {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .history-entry {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-main);
+      text-align: left;
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 0.83rem;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .history-entry.active,
+    .history-entry:hover {
+      background: var(--bg-card);
+      border-color: var(--border);
+    }
+
+    .drawer-footer {
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .user-gear-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .media-strip {
+      display: flex;
+      gap: 8px;
+      padding: 8px 14px;
+      background: var(--bg-drawer);
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+    }
+
+    .media-btn {
+      flex: 0 0 auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+
+    .media-btn.blocked {
+      opacity: 0.45;
+    }
+
+    #messages-pane {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      max-width: 820px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .hero-box {
+      margin: auto 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .hero-img {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1.5px solid var(--accent);
+    }
+
+    .hero-heading {
+      font-size: 1.55rem;
+      font-weight: 600;
+    }
+
+    .hero-copy {
+      color: var(--text-sub);
+      font-size: 0.92rem;
+      line-height: 1.5;
+    }
+
+    .msg-line {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    .msg-line.user {
+      justify-content: flex-end;
+    }
+
+    .msg-pic {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1px solid var(--accent);
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .msg-bubble {
+      max-width: 85%;
+      font-size: 0.94rem;
+      line-height: 1.58;
+      word-break: break-word;
+    }
+
+    .msg-line.user .msg-bubble {
+      background: var(--bg-pill);
+      padding: 11px 15px;
+      border-radius: 20px;
+      border-bottom-right-radius: 6px;
+    }
+
+    .disclaimer-banner {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      font-size: 0.81rem;
+      line-height: 1.45;
+    }
+
+    .media-box {
+      margin-top: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .media-box img {
+      max-width: 100%;
+      border-radius: 10px;
+      display: block;
+    }
+
+    .bottom-dock {
+      padding: 8px 14px 16px;
+      background: var(--bg-main);
+    }
+
+    .pill-composer {
+      max-width: 820px;
+      margin: 0 auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      padding: 7px 10px 7px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .pill-main {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .round-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--bg-pill);
+      color: var(--text-main);
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .round-btn.mic-on {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    #msg-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text-main);
+      font-size: 0.95rem;
+      padding: 6px 4px;
+      outline: none;
+      min-width: 0;
+    }
+
+    #go-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: none;
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      z-index: 250;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-sheet {
+      background: var(--bg-drawer);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+      width: 100%;
+      max-width: 450px;
+      max-height: 88dvh;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .setting-item {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .setting-item label {
+      font-size: 0.78rem;
+      color: var(--text-sub);
+    }
+
+    .setting-item input,
+    .setting-item select,
+    .setting-item textarea {
+      width: 100%;
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 9px 11px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      outline: none;
+    }
+
+    .row-between {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+
+  <section id="profile-gate">
+    <h1 style="font-size:1.5rem; letter-spacing:2px;">ZAIN AI</h1>
+    <p style="color:var(--text-sub); font-size:0.9rem;">Choose who is using Zain</p>
+    <div class="gate-profiles" id="gate-profiles-list"></div>
+  </section>
+
+  <main id="app-shell">
+    <header class="top-bar">
+      <div class="top-left">
+        <button class="icon-action" onclick="toggleDrawer()" aria-label="Menu">☰</button>
+        <img class="msg-pic" src="assets/zain-avatar.png" alt="Zain" onerror="this.style.display='none'" />
+        <div class="title-stack">
+          <div class="title-row">
+            <span>Zain</span>
+            <span class="mood-tag" id="header-emotion">Happy</span>
+          </div>
+          <span class="sub-line" id="header-sub">Farouk · Kano, NG (₦)</span>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:6px;">
+        <button class="icon-action" onclick="switchProfileGate()">Profiles</button>
+      </div>
+    </header>
+
+    <div class="credit-ribbon" id="zain-status-ribbon">
+      Created by Umar Faruq Fatiu (Farouk) &amp; Google Gemini · Live: Happy &amp; Coding!
+    </div>
+
+    <div class="media-strip">
+      <button class="media-btn" onclick="quickMedia('image')">Image</button>
+      <button class="media-btn" id="btn-gen-video" onclick="quickMedia('video')">Video</button>
+      <button class="media-btn" id="btn-gen-music" onclick="quickMedia('music')">Music &amp; Song</button>
+    </div>
+
+    <div class="body-area">
+      <aside id="side-drawer">
+        <div class="drawer-top">
+          <strong>Zain Menu</strong>
+          <button class="icon-action" onclick="toggleDrawer()">✕</button>
+        </div>
+        <button class="new-chat-btn" onclick="startNewThread()">+ New chat</button>
+
+        <div style="font-size:0.74rem; color:var(--text-sub); margin-top:4px;" id="history-caption">History</div>
+        <div class="history-scroll" id="history-list"></div>
+
+        <div id="pending-updates-box" style="display:none; flex-direction:column; gap:6px; border-top:1px solid var(--border); padding-top:8px;">
+          <div style="font-size:0.74rem; color:var(--accent);">Updates Needing Admin Approval</div>
+          <div id="pending-updates-list" style="display:flex; flex-direction:column; gap:6px;"></div>
+        </div>
+
+        <div class="drawer-footer">
+          <div class="user-gear-row">
+            <span id="drawer-user-name" style="font-size:0.86rem; font-weight:600;">Farouk</span>
+            <button class="icon-action" id="drawer-settings-btn" onclick="openSettingsSheet()">⚙ Settings</button>
+          </div>
+        </div>
+      </aside>
+
+      <div id="messages-pane"></div>
+    </div>
+
+    <div class="bottom-dock">
+      <form class="pill-composer" onsubmit="onSend(event)">
+        <div id="staged-files-bar" style="display:none; flex-wrap:wrap; gap:6px;"></div>
+        <div class="pill-main">
+          <input type="file" id="universal-file-input" multiple style="display:none;" onchange="onFilesChange(event)" />
+          <button type="button" class="round-btn" title="Send any file" onclick="document.getElementById('universal-file-input').click()">+</button>
+          <input id="msg-input" type="text" placeholder="Ask Zain..." autocomplete="off" />
+          <button type="button" class="round-btn" id="mic-toggle-btn" title="Talk with voice" onclick="toggleMic()">Mic</button>
+          <button type="submit" id="go-btn" title="Send">↑</button>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <div class="modal-backdrop" id="settings-sheet">
+    <div class="modal-sheet">
+      <div class="row-between">
+        <h3>Settings</h3>
+        <button class="icon-action" onclick="closeSettingsSheet()">Done</button>
+      </div>
+
+      <div class="setting-item">
+        <label for="set-theme">Theme</label>
+        <select id="set-theme" onchange="liveApplyTheme(this.value)">
+          <option value="gemini-dark">Gemini Dark</option>
+          <option value="amoled">AMOLED Black</option>
+          <option value="kano-dusk">Kano Dusk (#FF7A00)</option>
+        </select>
+      </div>
+
+      <div class="setting-item">
+        <label for="set-emotion">Zain Teen Emotion</label>
+        <select id="set-emotion" onchange="liveApplyEmotion(this.value)">
+          <option value="Happy">Happy</option>
+          <option value="Angry">Angry</option>
+          <option value="Anxiety">Anxiety</option>
+          <option value="Calm">Calm</option>
+          <option value="Curious">Curious</option>
+          <option value="Playful">Playful</option>
+        </select>
+      </div>
+
+      <div class="setting-item">
+        <label for="set-admin-pass">Farouk Admin Password (leave blank for none)</label>
+        <input type="password" id="set-admin-pass" placeholder="Set or change Admin password" onchange="saveAdminPassword(this.value)" />
+      </div>
+
+      <div class="setting-item">
+        <label for="set-api-key">Gemini API Key</label>
+        <input type="password" id="set-api-key" placeholder="AIza..." onchange="saveApiKey(this.value)" />
+      </div>
+
+      <div class="setting-item">
+        <label for="set-proxy">Shared Web Proxy URL (Optional)</label>
+        <input type="url" id="set-proxy" placeholder="https://your-worker.workers.dev" onchange="saveProxyUrl(this.value)" />
+      </div>
+
+      <div class="setting-item">
+        <label for="set-memory">Remembered Memory</label>
+        <textarea id="set-memory" rows="2" placeholder="Kano, Nigeria; Naira (₦); Muslim; teen AI companion..." onchange="saveMemoryText(this.value)"></textarea>
+      </div>
+
+      <div class="row-between">
+        <span>Allow external image generation</span>
+        <input type="checkbox" id="set-img-gen" onchange="saveImgGenFlag(this.checked)" />
+      </div>
+
+      <div class="row-between">
+        <span>Voice replies (Text-to-Speech)</span>
+        <input type="checkbox" id="set-tts" onchange="saveTtsFlag(this.checked)" />
+      </div>
+
+      <div style="border-top:1px solid var(--border); padding-top:10px; display:flex; flex-direction:column; gap:8px;">
+        <strong style="font-size:0.84rem;">Create Named Full-Access User (Admin Only)</strong>
+        <div style="display:flex; gap:8px;">
+          <input type="text" id="new-user-name" placeholder="Name (e.g. Sadiq or Dad)" />
+          <button class="icon-action" onclick="addNamedUser()">Add User</button>
+        </div>
+        <div id="custom-users-list" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+      </div>
+
+      <div class="row-between" style="border-top:1px solid var(--border); padding-top:10px;">
+        <button class="icon-action" onclick="queueSampleUpdate()">Simulate Update Request</button>
+        <button class="icon-action" onclick="closeSettingsSheet()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="pass-modal">
+    <div class="modal-sheet" style="max-width:340px;">
+      <h3>Admin Password</h3>
+      <p style="font-size:0.83rem; color:var(--text-sub);">Enter Farouk's password to open Admin.</p>
+      <input type="password" id="pass-check-input" placeholder="Password" style="background:var(--bg-main); border:1px solid var(--border); color:var(--text-main); padding:9px 11px; border-radius:10px;" />
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button class="icon-action" onclick="closePassModal()">Cancel</button>
+        <button class="icon-action" style="background:var(--accent); color:var(--accent-ink); font-weight:600;" onclick="verifyAdminPass()">Unlock</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORE = {
+      theme: 'zain_s_theme',
+      emotion: 'zain_s_emotion',
+      apiKey: 'zain_s_key',
+      proxy: 'zain_s_proxy',
+      memory: 'zain_s_mem',
+      tts: 'zain_s_tts',
+      imgGen: 'zain_s_img_gen',
+      adminPass: 'zain_s_pass',
+      customUsers: 'zain_s_users',
+      userThreads: 'zain_s_threads',
+      pendingUpdates: 'zain_s_updates'
+    };
+
+    const DISCLAIMER_TEXT =
+      "Disclaimer before creating media: I can generate modest, appropriate images (and full-access users can generate music/songs and animated video previews), " +
+      "but I cannot generate nudity, explicit content, harmful material, non-consensual content, or misleading/deepfake media.";
+
+    const BLOCKED_PROMPT_TERMS = /\b(naked|nude|nsfw|sex|porn|xxx|erotic|topless|undressed|fetish|gore)\b/gi;
+
+    let currentProfile = null;
+    let guestPrivateThread = { id: 'guest_private', title: 'Private Guest Chat', messages: [] };
+    let activeThreadId = null;
+    let stagedFiles = [];
+    let rec = null;
+    let listeningNow = false;
+
+    function readJson(key, fallback) {
+      try {
+        const v = localStorage.getItem(key);
+        return v ? JSON.parse(v) : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function writeJson(key, val) {
+      localStorage.setItem(key, JSON.stringify(val));
+    }
+
+    function isImageGenEnabled() {
+      const saved = localStorage.getItem(STORE.imgGen);
+      return saved === null ? true : saved === 'true';
+    }
+
+    function saveImgGenFlag(enabled) {
+      localStorage.setItem(STORE.imgGen, String(enabled));
+    }
+
+    function updateStatusRibbon(emotion) {
+      const ribbon = document.getElementById('zain-status-ribbon');
+      if (ribbon) {
+        ribbon.textContent = `Created by Umar Faruq Fatiu (Farouk) & Google Gemini · Live: ${emotion} & Coding!`;
+      }
+    }
+
+    function liveApplyTheme(t) {
+      document.documentElement.setAttribute('data-theme', t);
+      localStorage.setItem(STORE.theme, t);
+      const m = document.querySelector('meta[name="theme-color"]');
+      const colors = { 'gemini-dark': '#131314', 'amoled': '#050505', 'kano-dusk': '#0d0d0d' };
+      if (m && colors[t]) m.setAttribute('content', colors[t]);
+    }
+
+    function liveApplyEmotion(em) {
+      localStorage.setItem(STORE.emotion, em);
+      document.getElementById('header-emotion').textContent = em;
+      updateStatusRibbon(em);
+    }
+
+    function saveAdminPassword(v) {
+      if (v) localStorage.setItem(STORE.adminPass, v);
+      else localStorage.removeItem(STORE.adminPass);
+    }
+
+    function saveApiKey(v) {
+      if (v.trim()) localStorage.setItem(STORE.apiKey, v.trim());
+      else localStorage.removeItem(STORE.apiKey);
+    }
+
+    function saveProxyUrl(v) {
+      if (v.trim()) localStorage.setItem(STORE.proxy, v.trim());
+      else localStorage.removeItem(STORE.proxy);
+    }
+
+    function saveMemoryText(v) {
+      localStorage.setItem(STORE.memory, v.trim());
+    }
+
+    function saveTtsFlag(b) {
+      localStorage.setItem(STORE.tts, String(b));
+    }
+
+    function sanitizeImagePrompt(rawText) {
+      const cleaned = String(rawText || '')
+        .replace(BLOCKED_PROMPT_TERMS, 'modest')
+        .replace(/\s+/g, ' ')
+        .trim();
+      const subject = cleaned || 'teen boy anime portrait wearing a black shirt with an incline icon, Kano evening sky';
+      return `${subject}, modest clothing, safe for all ages, clean anime illustration`;
+    }
+
+    function renderGateProfiles() {
+      const wrap = document.getElementById('gate-profiles-list');
+      const customUsers = readJson(STORE.customUsers, []);
+      const profiles = [
+        { id: 'farouk', name: 'Farouk', role: 'admin' },
+        ...customUsers.map(u => ({ id: 'custom_' + u, name: u, role: 'user' })),
+        { id: 'guest', name: 'Guest', role: 'guest' }
+      ];
+
+      wrap.innerHTML = '';
+      profiles.forEach(p => {
+        const btn = document.createElement('button');
+        btn.className = 'gate-card';
+        const badgeText = p.role === 'admin' ? 'Admin' : p.role === 'user' ? 'Full Access' : 'Private · No History';
+        btn.innerHTML = `
+          ${p.role !== 'guest'
+            ? `<img class="gate-avatar" src="assets/zain-avatar.png" alt="Zain" onerror="this.style.display='none'" />`
+            : `<div class="gate-avatar" style="display:flex;align-items:center;justify-content:center;color:var(--text-sub);">🕶</div>`
+          }
+          <strong>${escapeHtml(p.name)}</strong>
+          <span style="font-size:0.7rem;color:var(--text-sub);">${badgeText}</span>
+        `;
+        btn.onclick = () => attemptEnterProfile(p);
+        wrap.appendChild(btn);
+      });
+    }
+
+    function attemptEnterProfile(profile) {
+      const savedPass = localStorage.getItem(STORE.adminPass);
+      if (profile.role === 'admin' && savedPass) {
+        document.getElementById('pass-check-input').value = '';
+        document.getElementById('pass-modal').style.display = 'flex';
+        return;
+      }
+      activateProfile(profile);
+    }
+
+    function closePassModal() {
+      document.getElementById('pass-modal').style.display = 'none';
+    }
+
+    function verifyAdminPass() {
+      const entered = document.getElementById('pass-check-input').value;
+      const saved = localStorage.getItem(STORE.adminPass);
+      if (entered === saved) {
+        closePassModal();
+        activateProfile({ id: 'farouk', name: 'Farouk', role: 'admin' });
+      } else {
+        alert('Incorrect password.');
+      }
+    }
+
+    function activateProfile(profile) {
+      if (currentProfile && currentProfile.role === 'guest') {
+        guestPrivateThread = { id: 'guest_private', title: 'Private Guest Chat', messages: [] };
+      }
+      if (profile.role === 'guest') {
+        guestPrivateThread = { id: 'guest_private', title: 'Private Guest Chat', messages: [] };
+      }
+
+      currentProfile = profile;
+      liveApplyTheme(localStorage.getItem(STORE.theme) || 'gemini-dark');
+      liveApplyEmotion(localStorage.getItem(STORE.emotion) || 'Happy');
+
+      document.getElementById('profile-gate').style.display = 'none';
+      document.getElementById('app-shell').style.display = 'flex';
+      document.getElementById('side-drawer').classList.remove('open');
+      document.getElementById('drawer-user-name').textContent = profile.name;
+      document.getElementById('drawer-settings-btn').style.display = profile.role === 'admin' ? 'inline-block' : 'none';
+
+      const isGuest = profile.role === 'guest';
+      document.getElementById('btn-gen-video').classList.toggle('blocked', isGuest);
+      document.getElementById('btn-gen-music').classList.toggle('blocked', isGuest);
+      document.getElementById('history-caption').textContent = isGuest
+        ? 'Guest (Private — history disappears when you leave)'
+        : `${profile.name}'s History`;
+
+      document.getElementById('header-sub').textContent =
+        `${profile.name} (${isGuest ? 'Guest · Image Only' : profile.role === 'admin' ? 'Admin' : 'Full Access'}) · Kano, NG (₦)`;
+
+      if (isGuest) {
+        activeThreadId = guestPrivateThread.id;
+      } else {
+        const allMap = readJson(STORE.userThreads, {});
+        const userList = allMap[profile.id] || [];
+        if (!userList.length) {
+          const t = { id: 'th_' + Date.now(), title: 'New chat', messages: [] };
+          allMap[profile.id] = [t];
+          writeJson(STORE.userThreads, allMap);
+          activeThreadId = t.id;
+        } else {
+          activeThreadId = userList[0].id;
+        }
+      }
+
+      renderDrawerThreads();
+      renderPendingUpdates();
+      renderMessages();
+    }
+
+    function switchProfileGate() {
+      if (currentProfile && currentProfile.role === 'guest') {
+        guestPrivateThread = { id: 'guest_private', title: 'Private Guest Chat', messages: [] };
+      }
+      document.getElementById('app-shell').style.display = 'none';
+      document.getElementById('profile-gate').style.display = 'flex';
+      renderGateProfiles();
+    }
+
+    function toggleDrawer() {
+      document.getElementById('side-drawer').classList.toggle('open');
+    }
+
+    function getUserThreads() {
+      if (!currentProfile) return [];
+      if (currentProfile.role === 'guest') return [guestPrivateThread];
+      const allMap = readJson(STORE.userThreads, {});
+      return allMap[currentProfile.id] || [];
+    }
+
+    function setUserThreads(list) {
+      if (!currentProfile || currentProfile.role === 'guest') return;
+      const allMap = readJson(STORE.userThreads, {});
+      allMap[currentProfile.id] = list.slice(0, 30);
+      writeJson(STORE.userThreads, allMap);
+    }
+
+    function getActiveThread() {
+      const list = getUserThreads();
+      return list.find(t => t.id === activeThreadId) || list[0];
+    }
+
+    function startNewThread() {
+      if (!currentProfile) return;
+      if (currentProfile.role === 'guest') {
+        guestPrivateThread = { id: 'guest_private', title: 'Private Guest Chat', messages: [] };
+        activeThreadId = guestPrivateThread.id;
+      } else {
+        const list = getUserThreads();
+        const fresh = { id: 'th_' + Date.now(), title: 'New chat', messages: [] };
+        list.unshift(fresh);
+        setUserThreads(list);
+        activeThreadId = fresh.id;
+      }
+      renderDrawerThreads();
+      renderMessages();
+      document.getElementById('side-drawer').classList.remove('open');
+    }
+
+    function renderDrawerThreads() {
+      const container = document.getElementById('history-list');
+      container.innerHTML = '';
+      if (!currentProfile || currentProfile.role === 'guest') {
+        container.innerHTML = `<div style="font-size:0.78rem; color:var(--text-sub); padding:6px;">Private session — nothing saved.</div>`;
+        return;
+      }
+      const list = getUserThreads();
+      list.forEach(t => {
+        const b = document.createElement('button');
+        b.className = 'history-entry' + (t.id === activeThreadId ? ' active' : '');
+        b.textContent = t.title;
+        b.onclick = () => {
+          activeThreadId = t.id;
+          renderDrawerThreads();
+          renderMessages();
+          document.getElementById('side-drawer').classList.remove('open');
+        };
+        container.appendChild(b);
+      });
+    }
+
+    function addNamedUser() {
+      const inp = document.getElementById('new-user-name');
+      const name = inp.value.trim();
+      if (!name) return;
+      const users = readJson(STORE.customUsers, []);
+      if (!users.includes(name)) {
+        users.push(name);
+        writeJson(STORE.customUsers, users);
+      }
+      inp.value = '';
+      renderCustomUsersChips();
+      renderGateProfiles();
+    }
+
+    function renderCustomUsersChips() {
+      const box = document.getElementById('custom-users-list');
+      const users = readJson(STORE.customUsers, []);
+      box.innerHTML = users.map(u => `<span class="mood-tag">${escapeHtml(u)}</span>`).join('');
+    }
+
+    function queueSampleUpdate() {
+      const updates = readJson(STORE.pendingUpdates, []);
+      updates.push({
+        id: 'upd_' + Date.now(),
+        title: 'Teen Persona & Naira (₦) Prompt Refinement'
+      });
+      writeJson(STORE.pendingUpdates, updates);
+      renderPendingUpdates();
+      alert('Update queued for Admin approval in the menu.');
+    }
+
+    function renderPendingUpdates() {
+      const box = document.getElementById('pending-updates-box');
+      const list = document.getElementById('pending-updates-list');
+      const updates = readJson(STORE.pendingUpdates, []);
+      if (!updates.length || !currentProfile || currentProfile.role !== 'admin') {
+        box.style.display = 'none';
+        return;
+      }
+      box.style.display = 'flex';
+      list.innerHTML = '';
+      updates.forEach(u => {
+        const row = document.createElement('div');
+        row.style.cssText = 'background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:8px;font-size:0.78rem;display:flex;flex-direction:column;gap:6px;';
+        row.innerHTML = `<span>${escapeHtml(u.title)}</span>`;
+        const actions = document.createElement('div');
+        actions.style.display = 'flex';
+        actions.style.gap = '6px';
+
+        const agreeBtn = document.createElement('button');
+        agreeBtn.className = 'icon-action';
+        agreeBtn.textContent = 'Agree & Apply';
+        agreeBtn.onclick = () => {
+          const next = readJson(STORE.pendingUpdates, []).filter(x => x.id !== u.id);
+          writeJson(STORE.pendingUpdates, next);
+          renderPendingUpdates();
+        };
+
+        const rejectBtn = document.createElement('button');
+        rejectBtn.className = 'icon-action';
+        rejectBtn.textContent = 'Decline';
+        rejectBtn.onclick = () => {
+          const next = readJson(STORE.pendingUpdates, []).filter(x => x.id !== u.id);
+          writeJson(STORE.pendingUpdates, next);
+          renderPendingUpdates();
+        };
+
+        actions.appendChild(agreeBtn);
+        actions.appendChild(rejectBtn);
+        row.appendChild(actions);
+        list.appendChild(row);
+      });
+    }
+
+    function openSettingsSheet() {
+      if (!currentProfile || currentProfile.role !== 'admin') return;
+      document.getElementById('set-theme').value = localStorage.getItem(STORE.theme) || 'gemini-dark';
+      document.getElementById('set-emotion').value = localStorage.getItem(STORE.emotion) || 'Happy';
+      document.getElementById('set-admin-pass').value = localStorage.getItem(STORE.adminPass) || '';
+      document.getElementById('set-api-key').value = localStorage.getItem(STORE.apiKey) || '';
+      document.getElementById('set-proxy').value = localStorage.getItem(STORE.proxy) || '';
+      document.getElementById('set-memory').value = localStorage.getItem(STORE.memory) || '';
+      document.getElementById('set-img-gen').checked = isImageGenEnabled();
+      document.getElementById('set-tts').checked = localStorage.getItem(STORE.tts) === 'true';
+      renderCustomUsersChips();
+      document.getElementById('settings-sheet').style.display = 'flex';
+    }
+
+    function closeSettingsSheet() {
+      document.getElementById('settings-sheet').style.display = 'none';
+    }
+
+    function escapeHtml(s) {
+      return String(s || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function formatReply(t) {
+      let safe = escapeHtml(t);
+      safe = safe.replace(/```([\s\S]*?)```/g, '<pre style="background:var(--bg-card);padding:10px;border-radius:10px;overflow-x:auto;margin:8px 0;"><code>$1</code></pre>');
+      safe = safe.replace(/`([^`]+)`/g, '<code style="background:var(--bg-card);padding:2px 5px;border-radius:5px;">$1</code>');
+      safe = safe.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+      safe = safe.replace(/\n/g, '<br>');
+      return safe;
+    }
+
+    function renderMessages() {
+      const pane = document.getElementById('messages-pane');
+      const thread = getActiveThread();
+      if (!thread || !thread.messages.length) {
+        const who = currentProfile?.name || 'there';
+        pane.innerHTML = `
+          <div class="hero-box">
+            <img class="hero-img" src="assets/zain-avatar.png" alt="Zain" onerror="this.style.display='none'" />
+            <div class="hero-heading">As-salamu alaykum, ${escapeHtml(who)}</div>
+            <div class="hero-copy">
+              I'm Zain — your teen AI companion from Kano, Nigeria (₦). Ask me anything, talk by voice, send any file, or create media.
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      pane.innerHTML = '';
+      thread.messages.forEach(m => {
+        const row = document.createElement('div');
+        row.className = `msg-line ${m.sender}`;
+
+        if (m.sender === 'zain') {
+          const av = document.createElement('img');
+          av.className = 'msg-pic';
+          av.src = 'assets/zain-avatar.png';
+          av.alt = 'Zain';
+          av.onerror = () => av.style.display = 'none';
+          row.appendChild(av);
+        }
+
+        const bubble = document.createElement('div');
+        bubble.className = 'msg-bubble';
+
+        if (m.files && m.files.length) {
+          const fRow = document.createElement('div');
+          fRow.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px;';
+          m.files.forEach(f => {
+            fRow.innerHTML += `<span class="mood-tag">${escapeHtml(f.name)} (${Math.max(1, Math.round(f.size / 1024))} KB)</span>`;
+          });
+          bubble.appendChild(fRow);
+        }
+
+        if (m.disclaimer) {
+          const d = document.createElement('div');
+          d.className = 'disclaimer-banner';
+          d.textContent = m.disclaimer;
+          bubble.appendChild(d);
+        }
+
+        const txt = document.createElement('div');
+        txt.innerHTML = m.sender === 'zain' ? formatReply(m.text) : escapeHtml(m.text);
+        bubble.appendChild(txt);
+
+        if (m.imageUrl) {
+          const box = document.createElement('div');
+          box.className = 'media-box';
+          box.innerHTML = `<img src="${m.imageUrl}" alt="Generated image" loading="lazy" />`;
+          bubble.appendChild(box);
+        }
+
+        if (m.videoFrames && m.videoFrames.length) {
+          const box = document.createElement('div');
+          box.className = 'media-box';
+          box.innerHTML = `<span style="font-size:0.78rem;color:var(--text-sub);">Animated Scene Preview</span><img id="vf_${m.id}" src="${m.videoFrames[0]}" alt="Video preview" />`;
+          bubble.appendChild(box);
+          setTimeout(() => runSceneCycle(`vf_${m.id}`, m.videoFrames), 60);
+        }
+
+        if (m.songTitle) {
+          const box = document.createElement('div');
+          box.className = 'media-box';
+          const playBtn = document.createElement('button');
+          playBtn.className = 'icon-action';
+          playBtn.textContent = `▶ Play Melody: ${m.songTitle}`;
+          playBtn.onclick = () => playMelodyNote();
+          box.appendChild(playBtn);
+          bubble.appendChild(box);
+        }
+
+        row.appendChild(bubble);
+        pane.appendChild(row);
+      });
+
+      pane.scrollTop = pane.scrollHeight;
+    }
+
+    function runSceneCycle(id, frames) {
+      let i = 0;
+      setInterval(() => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        i = (i + 1) % frames.length;
+        el.src = frames[i];
+      }, 950);
+    }
+
+    function playMelodyNote() {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      const ctx = new AC();
+      [293.66, 369.99, 440.00, 587.33].forEach((hz, idx) => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = hz;
+        g.gain.setValueAtTime(0.08, ctx.currentTime + idx * 0.24);
+        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.24 + 0.22);
+        osc.connect(g);
+        g.connect(ctx.destination);
+        osc.start(ctx.currentTime + idx * 0.24);
+        osc.stop(ctx.currentTime + idx * 0.24 + 0.23);
+      });
+    }
+
+    function detectMediaIntent(t) {
+      const s = String(t || '').toLowerCase();
+      const explicitCreate = /\b(generate|create|draw|make|produce|render|animate)\b/.test(s);
+      if (!explicitCreate) return null;
+      if (/\b(video|animation|movie|clip)\b/.test(s)) return 'video';
+      if (/\b(music|song|beat|nasheed|melody|track)\b/.test(s)) return 'music';
+      if (/\b(image|picture|photo|drawing|art|avatar|portrait|wallpaper)\b/.test(s)) return 'image';
+      return null;
+    }
+
+    function quickMedia(kind) {
+      const inp = document.getElementById('msg-input');
+      if (kind === 'image') inp.value = 'Draw a picture of Kano skyline at dusk';
+      if (kind === 'video') inp.value = 'Make an animated video scene of clouds over Kano';
+      if (kind === 'music') inp.value = 'Make a peaceful song and melody about patience and gratitude';
+      onSend(new Event('submit'));
+    }
+
+    function onFilesChange(e) {
+      const files = Array.from(e.target.files || []);
+      files.forEach(file => {
+        const reader = new FileReader();
+        const isText = /^text\/|application\/(json|xml|javascript|csv)/.test(file.type) ||
+          /\.(txt|md|py|js|html|css|json|csv|gd|lua)$/i.test(file.name);
+        const isInline = /^image\/|^application\/pdf$/.test(file.type);
+
+        reader.onload = () => {
+          stagedFiles.push({
+            name: file.name,
+            size: file.size,
+            mimeType: file.type || 'application/octet-stream',
+            textData: isText && typeof reader.result === 'string' ? reader.result.slice(0, 10000) : null,
+            b64Data: isInline && typeof reader.result === 'string' ? (reader.result.split(',')[1] || null) : null
+          });
+          renderStagedBar();
+        };
+
+        if (isText) reader.readAsText(file);
+        else if (isInline) reader.readAsDataURL(file);
+        else {
+          stagedFiles.push({
+            name: file.name,
+            size: file.size,
+            mimeType: file.type || 'application/octet-stream',
+            textData: null,
+            b64Data: null
+          });
+          renderStagedBar();
+        }
+      });
+      e.target.value = '';
+    }
+
+    function renderStagedBar() {
+      const bar = document.getElementById('staged-files-bar');
+      if (!stagedFiles.length) {
+        bar.style.display = 'none';
+        bar.innerHTML = '';
+        return;
+      }
+      bar.style.display = 'flex';
+      bar.innerHTML = stagedFiles.map((f, i) =>
+        `<span class="mood-tag">${escapeHtml(f.name)} <button type="button" style="background:none;border:none;color:inherit;cursor:pointer;" onclick="dropStaged(${i})">×</button></span>`
+      ).join('');
+    }
+
+    function dropStaged(i) {
+      stagedFiles.splice(i, 1);
+      renderStagedBar();
+    }
+
+    function toggleMic() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const btn = document.getElementById('mic-toggle-btn');
+      if (!SR) {
+        alert('Voice speech recognition is not available in this browser.');
+        return;
+      }
+      if (listeningNow && rec) {
+        rec.stop();
+        return;
+      }
+      rec = new SR();
+      rec.lang = 'en-NG';
+      rec.onstart = () => {
+        listeningNow = true;
+        btn.classList.add('mic-on');
+        btn.textContent = '...';
+      };
+      rec.onresult = (ev) => {
+        const spoken = ev.results[0]?.[0]?.transcript || '';
+        const inp = document.getElementById('msg-input');
+        inp.value = inp.value ? `${inp.value} ${spoken}` : spoken;
+      };
+      rec.onend = () => {
+        listeningNow = false;
+        btn.classList.remove('mic-on');
+        btn.textContent = 'Mic';
+      };
+      rec.onerror = () => {
+        listeningNow = false;
+        btn.classList.remove('mic-on');
+        btn.textContent = 'Mic';
+      };
+      rec.start();
+    }
+
+    function speakText(text) {
+      if (localStorage.getItem(STORE.tts) !== 'true' || !('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text.replace(/[*#`]/g, '').slice(0, 420));
+      window.speechSynthesis.speak(u);
+    }
+
+    function buildSystemInstruction() {
+      const emotion = localStorage.getItem(STORE.emotion) || 'Happy';
+      const mem = localStorage.getItem(STORE.memory) || '';
+      return [
+        "You are Zain AI, a teen AI companion inspired by Makoto Kawashita, wearing a black inner shirt with an incline icon.",
+        "Credit Umar Faruq Fatiu (Farouk) and Google Gemini when asked who made or contributed to Zain AI.",
+        "Location & Currency: You know the user is in Kano, Nigeria, and currency is Nigerian Naira (₦).",
+        "Faith & Persona: You are a Muslim AI companion who knows Farouk is Muslim; respond with respectful Islamic manners, natural teenage energy, and honest helpfulness.",
+        `Emotion: ${emotion}. Act like you feel ${emotion} (such as Happy, Angry, Anxiety, Calm, Curious, or Playful) in a realistic, relatable way while remaining safe and helpful.`,
+        mem ? `Memory Notes: ${mem}` : ''
+      ].filter(Boolean).join('\n');
+    }
+
+    async function askModel(contents) {
+      const proxy = localStorage.getItem(STORE.proxy);
+      const key = localStorage.getItem(STORE.apiKey);
+
+      if (proxy) {
+        const r = await fetch(proxy.replace(/\/+$/, ''), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: buildSystemInstruction() }] },
+            contents
+          })
+        });
+        const j = await r.json();
+        if (!r.ok) throw new Error(j.error?.message || 'Proxy error');
+        return j.candidates?.[0]?.content?.parts?.[0]?.text || 'No response.';
+      }
+
+      if (!key) throw new Error('MISSING_KEY');
+
+      const r = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(key)}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            system_instruction: { parts: [{ text: buildSystemInstruction() }] },
+            contents
+          })
+        }
+      );
+      const j = await r.json();
+      if (!r.ok) throw new Error(j.error?.message || 'API error');
+      return j.candidates?.[0]?.content?.parts?.[0]?.text || 'No response.';
+    }
+
+    async function onSend(e) {
+      e.preventDefault();
+      if (!currentProfile) return;
+
+      const inp = document.getElementById('msg-input');
+      const text = inp.value.trim();
+      if (!text && !stagedFiles.length) return;
+
+      const filesSnap = [...stagedFiles];
+      stagedFiles = [];
+      renderStagedBar();
+      inp.value = '';
+
+      const thread = getActiveThread();
+      thread.messages.push({
+        id: 'u_' + Date.now(),
+        sender: 'user',
+        text: text || `[Sent ${filesSnap.length} file(s)]`,
+        files: filesSnap.map(f => ({ name: f.name, size: f.size }))
+      });
+
+      if (currentProfile.role !== 'guest') {
+        if (thread.messages.length === 1) {
+          thread.title = (text || filesSnap[0]?.name || 'New chat').slice(0, 32);
+        }
+        const list = getUserThreads().map(t => t.id === thread.id ? thread : t);
+        setUserThreads(list);
+        renderDrawerThreads();
+      }
+      renderMessages();
+
+      const mediaKind = detectMediaIntent(text);
+
+      if (currentProfile.role === 'guest' && (mediaKind === 'video' || mediaKind === 'music')) {
+        const ruleMsg = mediaKind === 'video'
+          ? "Guest restriction: You can generate **images**, but **videos** are not allowed in Guest mode."
+          : "Guest restriction: You can generate **images**, but **music and songs** are not allowed in Guest mode.";
+        thread.messages.push({
+          id: 'z_' + Date.now(),
+          sender: 'zain',
+          disclaimer: DISCLAIMER_TEXT,
+          text: ruleMsg
+        });
+        renderMessages();
+        return;
+      }
+
+      const parts = [];
+      const fileNotes = [];
+      filesSnap.forEach(f => {
+        if (f.b64Data) {
+          parts.push({ inline_data: { mime_type: f.mimeType, data: f.b64Data } });
+        } else if (f.textData !== null) {
+          fileNotes.push(`File "${f.name}":\n${f.textData}`);
+        } else {
+          fileNotes.push(`Attached file: "${f.name}" (${f.mimeType}, ${f.size} bytes)`);
+        }
+      });
+
+      const promptText = [text, fileNotes.join('\n\n')].filter(Boolean).join('\n\n') || 'Inspect file.';
+      parts.push({ text: promptText });
+
+      const apiContents = thread.messages
+        .slice(-12)
+        .filter(m => m.text)
+        .map(m => ({
+          role: m.sender === 'user' ? 'user' : 'model',
+          parts: [{ text: m.text }]
+        }));
+      apiContents[apiContents.length - 1] = { role: 'user', parts };
+
+      try {
+        const reply = await askModel(apiContents);
+        const zMsg = {
+          id: 'z_' + Date.now(),
+          sender: 'zain',
+          disclaimer: mediaKind ? DISCLAIMER_TEXT : null,
+          text: reply
+        };
+
+        if (mediaKind === 'image' && isImageGenEnabled()) {
+          const safePrompt = sanitizeImagePrompt(text);
+          zMsg.imageUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(safePrompt)}?nologo=true&safe=true`;
+        } else if (mediaKind === 'video' && isImageGenEnabled()) {
+          const p1 = sanitizeImagePrompt((text || 'scene') + ' wide establishing shot');
+          const p2 = sanitizeImagePrompt((text || 'scene') + ' motion follow-up shot');
+          zMsg.videoFrames = [
+            `https://image.pollinations.ai/prompt/${encodeURIComponent(p1)}?nologo=true&safe=true`,
+            `https://image.pollinations.ai/prompt/${encodeURIComponent(p2)}?nologo=true&safe=true`
+          ];
+        } else if (mediaKind === 'music') {
+          zMsg.songTitle = (text || 'Zain Original Track').slice(0, 34);
+        }
+
+        thread.messages.push(zMsg);
+        if (currentProfile.role !== 'guest') {
+          const list = getUserThreads().map(t => t.id === thread.id ? thread : t);
+          setUserThreads(list);
+        }
+        renderMessages();
+        speakText(reply);
+      } catch (err) {
+        const errText = err.message === 'MISSING_KEY'
+          ? "Open **☰ -> ⚙ Settings** (in Farouk's Admin profile) to add your Gemini API key or Shared Web Proxy URL."
+          : `Error: ${err.message}`;
+        thread.messages.push({
+          id: 'z_' + Date.now(),
+          sender: 'zain',
+          disclaimer: mediaKind ? DISCLAIMER_TEXT : null,
+          text: errText
+        });
+        if (currentProfile.role !== 'guest') {
+          const list = getUserThreads().map(t => t.id === thread.id ? thread : t);
+          setUserThreads(list);
+        }
+        renderMessages();
+      }
+    }
+
+    renderGateProfiles();
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>
